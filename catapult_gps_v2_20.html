@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión CT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root{--bg:#0d0f14;--bg2:#13151c;--bg3:#1a1d27;--bg4:#222638;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#f0f2f8;--text2:#8b91a8;--text3:#555c75;--accent:#4f8ef7;--accent2:#3a6fd8;--green:#34c97b;--yellow:#f5a623;--red:#f04b4b;--purple:#a855f7;--teal:#06b6d4;--bdim:rgba(79,142,247,0.12);--gdim:rgba(52,201,123,0.12);--ydim:rgba(245,166,35,0.12);--rdim:rgba(240,75,75,0.12);--r:10px;--rs:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px;height:100vh;overflow:hidden;display:flex}
+.sb{width:215px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.logo-icon{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.logo-name{font-size:14px;font-weight:700}
+.logo-sub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.nav{flex:1;padding:8px;display:flex;flex-direction:column;gap:1px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--rs);color:var(--text2);cursor:pointer;transition:all .15s;font-size:12.5px;user-select:none}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.active{background:var(--bdim);color:var(--accent);font-weight:500}
+.ni i{font-size:15px;width:17px;text-align:center}
+.sep{height:1px;background:var(--border);margin:4px 0}
+.ng{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:7px 10px 2px;font-weight:500}
+.sb-bot{padding:10px 14px;border-top:1px solid var(--border)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 18px;display:flex;align-items:center;justify-content:space-between;height:50px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:16px 18px}
+.page{display:none}.page.active{display:block}
+.btn{font-size:12px;padding:6px 13px;border-radius:var(--rs);cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text);transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:var(--bg4)}.btn-p{background:var(--accent);border-color:var(--accent);color:#fff}.btn-p:hover{background:var(--accent2)}
+.btn-sm{padding:4px 10px;font-size:11px}.btn-d{background:var(--rdim);border-color:rgba(240,75,75,0.3);color:var(--red)}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-size:12px;padding:6px 9px;font-family:inherit;width:100%;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--bg3)}
+.fl{font-size:11px;color:var(--text2);display:block;margin-bottom:3px}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fr{display:grid;gap:10px;margin-bottom:10px}.fr2{grid-template-columns:1fr 1fr}.fr3{grid-template-columns:1fr 1fr 1fr}.fr4{grid-template-columns:1fr 1fr 1fr 1fr}
+.st{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:500;padding-bottom:5px;border-bottom:1px solid var(--border);margin:14px 0 8px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ct{font-size:13px;font-weight:600}.cs{font-size:11px;color:var(--text3);margin-top:1px}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.mg{display:grid;gap:8px;margin-bottom:12px}.m5{grid-template-columns:repeat(5,1fr)}.m4{grid-template-columns:repeat(4,1fr)}.m3{grid-template-columns:repeat(3,1fr)}.m6{grid-template-columns:repeat(6,1fr)}
+.mc{background:var(--bg3);border-radius:var(--rs);padding:11px 13px;border:1px solid var(--border)}
+.ml{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.mv{font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1}
+.mu{font-size:11px;color:var(--text3);font-weight:400}.msub{font-size:10px;color:var(--text3);margin-top:3px}
+.mdelta{font-size:10px;margin-top:3px}.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--text3)}
+.badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block;white-space:nowrap}
+.bg{background:var(--gdim);color:var(--green)}.by{background:var(--ydim);color:var(--yellow)}.br{background:var(--rdim);color:var(--red)}
+.bb{background:var(--bdim);color:var(--accent)}.bgr{background:rgba(255,255,255,0.06);color:var(--text3)}
+.bp{background:rgba(168,85,247,0.15);color:var(--purple)}.bt{background:rgba(6,182,212,0.15);color:var(--teal)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:var(--bg3)}.num{text-align:right;font-variant-numeric:tabular-nums}
+.upz{border:1.5px dashed var(--border2);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.upz:hover,.upz.drag{border-color:var(--accent);background:var(--bdim)}
+.upz i{font-size:32px;color:var(--text3);display:block;margin-bottom:8px}
+.cw{position:relative;width:100%}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:14px}
+.tab{font-size:12px;padding:8px 13px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--text2)}.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:center;justify-content:center;z-index:200}
+.ovl.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:20px;width:560px;max-height:85vh;overflow-y:auto}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mt{font-size:14px;font-weight:600}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pcrd{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:11px;cursor:pointer;transition:all .15s}
+.pcrd:hover{border-color:var(--accent)}.pcrd.sel{border-color:var(--accent);background:var(--bdim)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex-shrink:0}
+.notif{position:fixed;bottom:18px;right:18px;background:var(--bg2);border:1px solid var(--green);border-radius:var(--rs);padding:9px 15px;font-size:12px;color:var(--green);display:flex;align-items:center;gap:6px;transform:translateY(60px);opacity:0;transition:all .3s;z-index:999}
+.notif.show{transform:translateY(0);opacity:1}
+.pbw{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.pbl{font-size:11px;color:var(--text2);width:85px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbt{flex:1;height:7px;border-radius:4px;background:var(--bg3);overflow:hidden;position:relative}
+.pbf{height:100%;border-radius:4px;transition:width .5s}
+.pbv{font-size:11px;font-weight:500;width:44px;text-align:right;flex-shrink:0}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="sb">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-activity"></i></div>
+    <div><div class="logo-name">Gestión CT</div><div class="logo-sub">Club Cesar Vallejo</div></div>
+  </div>
+  <nav class="nav">
+    <div class="ni active" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+    <div class="ni" onclick="nav('upload',this)"><i class="ti ti-upload"></i>Cargar sesión</div>
+    <div class="sep"></div>
+    <div class="ng">Análisis</div>
+    <div class="ni" onclick="nav('session',this)"><i class="ti ti-run"></i>Análisis de sesión</div>
+    <div class="ni" onclick="nav('microcycle',this)"><i class="ti ti-calendar-week"></i>Microciclo</div>
+    <div class="ni" onclick="nav('match',this)"><i class="ti ti-trophy"></i>Análisis de partido</div>
+    <div class="ni" onclick="nav('pct',this)"><i class="ti ti-percentage"></i>% de partido</div>
+    <div class="sep"></div>
+    <div class="ng">Gestión</div>
+    <div class="ni" onclick="nav('players',this)"><i class="ti ti-users"></i>Jugadores</div>
+    <div class="ni" onclick="nav('acwr',this)"><i class="ti ti-chart-line"></i>Carga ACWR</div>
+    <div class="ni" onclick="nav('history',this)"><i class="ti ti-calendar-stats"></i>Historial</div>
+    <div class="ni" onclick="nav('tasks',this)"><i class="ti ti-books"></i>Biblioteca de tareas</div>
+    <div class="sep"></div>
+    <div class="ng">Carga Interna</div>
+    <div class="ni" onclick="nav('wellness',this)"><i class="ti ti-heart-rate-monitor"></i>Bienestar &amp; RPE</div>
+    <div class="ni" onclick="nav('daily',this)"><i class="ti ti-table-heart"></i>Resumen Diario</div>
+  </nav>
+  <div class="sb-bot">
+    <div style="font-size:10px;color:var(--text3)">Sesiones cargadas</div>
+    <div style="font-size:13px;font-weight:600;color:var(--text2)" id="sess-count">0</div>
+    <div id="sync-dot" style="display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10px;color:var(--text3)">
+      <span id="sync-icon" style="width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block;flex-shrink:0"></span>
+      <span id="sync-txt">Conectando...</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div><div style="font-size:14px;font-weight:600" id="ptitle">Dashboard</div><div style="font-size:11px;color:var(--text3)" id="psub">Resumen general</div></div>
+    <div style="display:flex;align-items:center;gap:8px" id="tbar-actions"></div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="mg m5" id="dash-kpi">
+        <div class="mc"><div class="ml">Sesiones</div><div class="mv" id="kpi-s">0</div><div class="msub">cargadas</div></div>
+        <div class="mc"><div class="ml">Jugadores</div><div class="mv" id="kpi-p">0</div><div class="msub">en plantel</div></div>
+        <div class="mc"><div class="ml">Partidos ofic.</div><div class="mv" id="kpi-m">0</div><div class="msub">registrados</div></div>
+        <div class="mc"><div class="ml">Microciclos</div><div class="mv" id="kpi-mc">0</div><div class="msub">definidos</div></div>
+        <div class="mc"><div class="ml">Última sesión</div><div class="mv" id="kpi-ld" style="font-size:13px">—</div><div class="msub" id="kpi-lt">—</div></div>
+      </div>
+      <div class="c2">
+        <div class="card"><div class="ch"><div class="ct">Player Load — últimas sesiones</div></div><div class="cw" style="height:200px"><canvas id="dash-pl" role="img" aria-label="PL recientes">PL.</canvas></div></div>
+        <div class="card"><div class="ch"><div class="ct">ACWR plantel — estado actual</div></div><div id="dash-acwr" style="color:var(--text3);font-size:12px;text-align:center;padding:20px">Cargá sesiones</div></div>
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="page" id="page-upload">
+      <div class="c2">
+        <div>
+          <div class="card">
+            <div class="ch"><div class="ct">Importar CSV Catapult</div></div>
+            <input type="file" id="csv-file" accept=".csv,.xlsx" style="display:none" onchange="handleFile(event)">
+            <label for="csv-file">
+              <div class="upz" id="upz">
+                <i class="ti ti-cloud-upload"></i>
+                <div style="font-size:13px;font-weight:500" id="up-title">Arrastrá o hacé clic</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px">CSV exportado de Catapult</div>
+              </div>
+            </label>
+          </div>
+          <div class="card">
+            <div class="st" style="margin-top:0">Etiquetas de sesión</div>
+            <div class="fr fr2">
+              <div class="fg"><label class="fl">Dinámica general *</label>
+                <select id="sess-dyn" onchange="toggleMatchFields()">
+                  <option value="introductorio">Introductorio</option>
+                  <option value="intensiva">Intensiva</option><option value="extensiva">Extensiva</option>
+                  <option value="velocidad">Velocidad</option><option value="recuperacion">Recuperación</option>
+                  <option value="partido_oficial">Partido oficial</option><option value="partido_amistoso">Partido amistoso</option>
+                  <option value="test">Test físico</option><option value="otro">Otro</option>
+                </select>
+              </div>
+              <div class="fg"><label class="fl">Fecha</label><input id="sess-date" type="date"></div>
+            </div>
+            <!-- match metadata — shown only for partido_oficial / partido_amistoso -->
+            <div id="match-meta" style="display:none;background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.2);border-radius:var(--rs);padding:10px;margin-bottom:10px">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--yellow);font-weight:500;margin-bottom:8px"><i class="ti ti-trophy"></i> Datos del partido</div>
+              <div class="fr fr3" style="margin-bottom:8px">
+                <div class="fg"><label class="fl">Rival *</label>
+                  <input id="sess-rival" list="dl-rivals" placeholder="Nombre del rival" oninput="updateRivalList()">
+                  <datalist id="dl-rivals"></datalist>
+                </div>
+                <div class="fg"><label class="fl">Condición</label>
+                  <select id="sess-location">
+                    <option value="local">🏠 Local</option>
+                    <option value="visitante">✈ Visitante</option>
+                  </select>
+                </div>
+                <div class="fg"><label class="fl">Campeonato</label>
+                  <input id="sess-champ" list="dl-champs" placeholder="Liga 1, Copa..." oninput="updateChampList()">
+                  <datalist id="dl-champs"></datalist>
+                </div>
+              </div>
+            </div>
+            <div class="fr fr2">
+              <div class="fg"><label class="fl">Microciclo</label><select id="sess-mc"><option value="">Sin microciclo</option></select></div>
+              <div class="fg"><label class="fl">Día del microciclo</label>
+                <select id="sess-mcd">
+                  <option value="">—</option><option>MD-5</option><option>MD-4</option><option>MD-3</option><option>MD-2</option><option>MD-1</option><option>MD</option><option>MD+1</option><option>MD+2</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg" style="margin-bottom:10px"><label class="fl">Notas</label><textarea id="sess-notes" rows="2" placeholder="Observaciones..."></textarea></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="openMCModal()"><i class="ti ti-plus"></i>Nuevo microciclo</button>
+              <button class="btn btn-p" style="flex:1" onclick="saveSession()"><i class="ti ti-device-floppy"></i>Guardar sesión</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">Vista previa</div><span class="badge bgr" id="prev-badge">Sin archivo</span></div>
+          <div id="preview-area" style="color:var(--text3);text-align:center;padding:40px 0;font-size:12px">
+            <i class="ti ti-table" style="font-size:36px;display:block;margin-bottom:8px"></i>Subí un archivo para ver la vista previa
+          </div>
+        </div>
+      </div>
+      <!-- task config section, shown after CSV load -->
+      <div id="task-config-wrap" style="display:none;margin-top:0"></div>
+    </div>
+
+    <!-- BIBLIOTECA DE TAREAS -->
+    <div class="page" id="page-tasks">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <div class="fg" style="min-width:180px"><label class="fl">Buscar tarea</label><input id="tl-search" placeholder="Nombre..." oninput="renderTaskLibrary()"></div>
+          <div class="fg" style="min-width:200px"><label class="fl">Clasificación</label>
+            <select id="tl-clsf" onchange="renderTaskLibrary()"><option value="">Todas</option></select>
+          </div>
+          <div class="fg" style="min-width:150px"><label class="fl">Dinámica</label>
+            <select id="tl-dyn" onchange="renderTaskLibrary()"><option value="">Todas</option>
+              <option value="introductorio">Introductorio</option><option value="intensiva">Intensiva</option>
+              <option value="extensiva">Extensiva</option><option value="velocidad">Velocidad</option>
+              <option value="recuperacion">Recuperación</option>
+            </select>
+          </div>
+          <button class="btn btn-sm" onclick="exportTasks()"><i class="ti ti-download"></i>Exportar CSV</button>
+        </div>
+      </div>
+      <div id="task-library-content"><div style="color:var(--text3);text-align:center;padding:40px;font-size:12px"><i class="ti ti-books" style="font-size:36px;display:block;margin-bottom:8px"></i>Cargá sesiones con configuración de tareas para poblar la biblioteca</div></div>
+    </div>
+
+    <!-- SESSION ANALYSIS -->
+    <div class="page" id="page-session">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <div class="fg" style="min-width:180px"><label class="fl">Sesión a analizar</label><select id="sa-sess" onchange="renderSA()"></select></div>
+          <div class="fg" style="min-width:150px"><label class="fl">Comparar con dinámica</label>
+            <select id="sa-dyn" onchange="renderSA()"><option value="">Sin comparación</option>
+              <option value="introductorio">Introductorio</option>
+              <option value="intensiva">Intensiva</option><option value="extensiva">Extensiva</option>
+              <option value="velocidad">Velocidad</option><option value="recuperacion">Recuperación</option>
+              <option value="partido_oficial">Partido oficial</option><option value="partido_amistoso">Amistoso</option>
+            </select>
+          </div>
+          <div class="fg" style="min-width:120px"><label class="fl">Jugador</label><select id="sa-player" onchange="renderSA()"><option value="">Equipo completo</option></select></div>
+        </div>
+      </div>
+      <div id="sa-content"><div style="color:var(--text3);text-align:center;padding:40px">Seleccioná una sesión</div></div>
+    </div>
+
+    <!-- MICROCYCLE -->
+    <div class="page" id="page-microcycle">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <div class="fg" style="min-width:200px"><label class="fl">Microciclo</label><select id="mc-sel" onchange="renderMC()"></select></div>
+          <div class="fg" style="min-width:200px"><label class="fl">Comparar con</label><select id="mc-comp" onchange="renderMC()"><option value="">Sin comparación</option></select></div>
+          <button class="btn" onclick="openMCModal()"><i class="ti ti-plus"></i>Nuevo microciclo</button>
+        </div>
+      </div>
+      <div id="mc-content"><div style="color:var(--text3);text-align:center;padding:40px">Crea un microciclo desde "Cargar sesión"</div></div>
+    </div>
+
+    <!-- MATCH ANALYSIS -->
+    <div class="page" id="page-match">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <div class="fg" style="min-width:240px"><label class="fl">Partido a analizar</label><select id="ma-match" onchange="renderMA()"></select></div>
+          <div class="fg" style="min-width:240px"><label class="fl">Comparar con</label><select id="ma-comp" onchange="renderMA()"><option value="">Sin comparación</option></select></div>
+          <div class="fg" style="min-width:160px"><label class="fl">Filtrar por campeonato</label><select id="ma-champ-filter" onchange="filterMatchSelects()"><option value="">Todos</option></select></div>
+        </div>
+      </div>
+      <div id="ma-content"><div style="color:var(--text3);text-align:center;padding:40px">No hay partidos oficiales cargados</div></div>
+    </div>
+
+    <!-- PCT MATCH -->
+    <div class="page" id="page-pct">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <div class="fg" style="min-width:200px"><label class="fl">Sesión a evaluar</label><select id="pct-sess" onchange="renderPCT()"></select></div>
+          <div class="fg" style="min-width:130px"><label class="fl">Referencia (N partidos)</label>
+            <select id="pct-n" onchange="renderPCT()"><option value="4" selected>Últimos 4</option><option value="3">Últimos 3</option><option value="2">Últimos 2</option></select>
+          </div>
+          <div class="fg" style="min-width:160px"><label class="fl">Tarea / periodo</label><select id="pct-period" onchange="renderPCT()"><option value="ALL">Sesión completa</option></select></div>
+        </div>
+      </div>
+      <div id="pct-content"><div style="color:var(--text3);text-align:center;padding:40px">Seleccioná una sesión</div></div>
+    </div>
+
+    <!-- PLAYERS -->
+    <div class="page" id="page-players">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="display:flex;gap:8px">
+          <input type="text" id="pl-search" placeholder="Buscar..." style="width:160px" oninput="renderPlayers()">
+          <select id="pl-pos" onchange="renderPlayers()" style="width:150px">
+            <option value="">Todas las posiciones</option><option>Arquero</option><option>Defensor Central</option><option>Lateral</option><option>Mediocampista</option><option>Delantero</option>
+          </select>
+        </div>
+        <button class="btn btn-p" onclick="openPlayerModal()"><i class="ti ti-user-plus"></i>Agregar jugador</button>
+      </div>
+      <div id="pl-list-view"><div class="pgrid" id="player-grid"></div></div>
+      <div id="pl-detail-view" style="display:none">
+        <button class="btn btn-sm" style="margin-bottom:12px" onclick="closePDetail()"><i class="ti ti-arrow-left"></i>Volver</button>
+        <div id="pl-detail-content"></div>
+      </div>
+    </div>
+
+    <!-- ACWR -->
+    <div class="page" id="page-acwr">
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Carga aguda:crónica — Plantel</div>
+          <div style="display:flex;gap:12px;font-size:11px;color:var(--text3)">
+            <span><span style="color:var(--green)">●</span> Óptimo 0.8–1.3</span>
+            <span><span style="color:var(--yellow)">●</span> Precaución 1.3–1.5</span>
+            <span><span style="color:var(--red)">●</span> Riesgo &gt;1.5</span>
+            <span><span style="color:var(--accent)">●</span> Subcarga &lt;0.8</span>
+          </div>
+        </div>
+        <div id="acwr-squad"></div>
+      </div>
+      <div class="c2">
+        <div class="card">
+          <div class="ch"><div class="ct">Evolución ACWR individual</div><select id="acwr-psel" onchange="renderACWRChart()" style="width:180px"></select></div>
+          <div class="cw" style="height:200px"><canvas id="acwr-line" role="img" aria-label="ACWR evolución">ACWR.</canvas></div>
+        </div>
+        <div class="card">
+          <div class="ct" style="margin-bottom:10px">Zonas de riesgo — referencia</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+            <div style="display:flex;gap:8px;align-items:center"><div style="width:9px;height:9px;border-radius:2px;background:var(--red);flex-shrink:0"></div><div><strong style="color:var(--red)">Alto riesgo</strong> — ACWR &gt;1.5 — Sobresolicitación aguda</div></div>
+            <div style="display:flex;gap:8px;align-items:center"><div style="width:9px;height:9px;border-radius:2px;background:var(--yellow);flex-shrink:0"></div><div><strong style="color:var(--yellow)">Precaución</strong> — ACWR 1.3–1.5 — Monitorear diariamente</div></div>
+            <div style="display:flex;gap:8px;align-items:center"><div style="width:9px;height:9px;border-radius:2px;background:var(--green);flex-shrink:0"></div><div><strong style="color:var(--green)">Óptimo (sweet spot)</strong> — ACWR 0.8–1.3 — Objetivo</div></div>
+            <div style="display:flex;gap:8px;align-items:center"><div style="width:9px;height:9px;border-radius:2px;background:var(--accent);flex-shrink:0"></div><div><strong style="color:var(--accent)">Subcarga</strong> — ACWR &lt;0.8 — Riesgo desacondicionamiento</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <!-- Backup banner -->
+      <div style="background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.25);border-radius:var(--rs);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="font-size:11px;color:var(--text2)"><i class="ti ti-shield-check" style="color:var(--accent)"></i> <strong>Seguridad de datos</strong> — Exportá un backup regularmente para no perder tu progreso</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-p" onclick="exportFullBackup()"><i class="ti ti-download"></i>Exportar backup completo</button>
+          <label class="btn btn-sm" style="cursor:pointer"><i class="ti ti-upload"></i>Restaurar backup<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Historial de sesiones</div>
+          <div style="display:flex;gap:8px">
+            <select id="hist-f" onchange="renderHistory()" style="width:160px">
+              <option value="">Todas las dinámicas</option>
+              <option value="introductorio">Introductorio</option>
+              <option value="intensiva">Intensiva</option><option value="extensiva">Extensiva</option>
+              <option value="velocidad">Velocidad</option><option value="recuperacion">Recuperación</option>
+              <option value="partido_oficial">Partido oficial</option><option value="partido_amistoso">Amistoso</option>
+            </select>
+            <button class="btn btn-sm" onclick="exportData()"><i class="ti ti-download"></i>Exportar CSV</button>
+          </div>
+        </div>
+        <div id="hist-table"></div>
+      </div>
+    </div>
+
+    <!-- BIENESTAR & RPE -->
+    <div class="page" id="page-wellness">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <div class="fg" style="min-width:160px"><label class="fl">Fecha</label><input type="date" id="wl-date" onchange="renderWellnessGrid()"></div>
+        <button class="btn" onclick="renderWellnessGrid()"><i class="ti ti-refresh"></i>Actualizar</button>
+        <div style="margin-left:auto;display:flex;gap:6px;font-size:11px;color:var(--text3)">
+          <span class="badge bg">Completo</span> ambos rellenados hoy &nbsp;
+          <span class="badge by">Pendiente</span> sin rellenar
+        </div>
+      </div>
+      <!-- player grid view -->
+      <div id="wl-grid-view">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="wl-grid"></div>
+      </div>
+      <!-- wellness form view -->
+      <div id="wl-form-view" style="display:none">
+        <button class="btn btn-sm" style="margin-bottom:12px" onclick="backToWLGrid()"><i class="ti ti-arrow-left"></i>Volver al plantel</button>
+        <div id="wl-form-content"></div>
+      </div>
+      <!-- RPE form view -->
+      <div id="wl-rpe-view" style="display:none">
+        <button class="btn btn-sm" style="margin-bottom:12px" onclick="backToWLGrid()"><i class="ti ti-arrow-left"></i>Volver al plantel</button>
+        <div id="wl-rpe-content"></div>
+      </div>
+    </div>
+
+    <!-- RESUMEN DIARIO -->
+    <div class="page" id="page-daily">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:12px;color:var(--text2)">Fecha:</span>
+          <input type="date" id="daily-date" onchange="renderDaily()" style="width:160px">
+          <button class="btn" onclick="renderDaily()"><i class="ti ti-refresh"></i>Actualizar</button>
+          <button class="btn btn-sm" style="margin-left:auto" onclick="exportDaily()"><i class="ti ti-download"></i>Exportar CSV</button>
+        </div>
+      </div>
+      <div id="daily-content"><div style="color:var(--text3);text-align:center;padding:40px">Seleccioná una fecha</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MC MODAL -->
+<div class="ovl" id="mc-modal">
+  <div class="modal" style="width:400px">
+    <div class="mh"><div class="mt">Nuevo microciclo</div><button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px" onclick="closeMCModal()"><i class="ti ti-x"></i></button></div>
+    <div class="fg" style="margin-bottom:10px"><label class="fl">Nombre *</label><input id="mc-name" placeholder="MC1 — Semana 23"></div>
+    <div class="fr fr2">
+      <div class="fg"><label class="fl">Fecha inicio</label><input id="mc-start" type="date"></div>
+      <div class="fg"><label class="fl">Fecha fin</label><input id="mc-end" type="date"></div>
+    </div>
+    <div class="fg"><label class="fl">Notas</label><textarea id="mc-notes" rows="2" placeholder="Objetivos..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="closeMCModal()">Cancelar</button><button class="btn btn-p" onclick="saveMC()"><i class="ti ti-check"></i>Crear</button></div>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="ovl" id="pm-modal">
+  <div class="modal">
+    <div class="mh"><div class="mt" id="pm-title">Jugador</div><button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px" onclick="closePM()"><i class="ti ti-x"></i></button></div>
+    <!-- Photo section -->
+    <div style="display:flex;align-items:center;gap:16px;padding:12px;background:var(--bg3);border-radius:var(--rs);margin-bottom:14px">
+      <div style="position:relative;cursor:pointer;flex-shrink:0" onclick="document.getElementById('pm-photo-file').click()">
+        <div id="pm-photo-preview" style="width:80px;height:80px"></div>
+        <div style="position:absolute;bottom:0;right:0;background:var(--accent);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;pointer-events:none">
+          <i class="ti ti-camera" style="font-size:11px;color:#fff"></i>
+        </div>
+      </div>
+      <div>
+        <input type="file" id="pm-photo-file" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+        <div style="font-size:12px;font-weight:500;margin-bottom:5px">Foto de perfil</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-sm" type="button" onclick="document.getElementById('pm-photo-file').click()"><i class="ti ti-camera"></i>Subir foto</button>
+          <button class="btn btn-d btn-sm" type="button" id="pm-del-photo" onclick="removePhoto()" style="display:none"><i class="ti ti-trash"></i></button>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:5px">JPG / PNG — se recorta circular · máx. 6 MB</div>
+      </div>
+    </div>
+    <div class="st" style="margin-top:0">Información personal</div>
+    <div class="fr fr2">
+      <div class="fg"><label class="fl">Nombre completo *</label><input id="pm-n" placeholder="Juan Pérez" oninput="renderPhotoPreview()"></div>
+      <div class="fg"><label class="fl">Número</label><input id="pm-num" type="number" placeholder="10"></div>
+    </div>
+    <div class="fr fr3">
+      <div class="fg"><label class="fl">Posición</label><select id="pm-pos"><option>Arquero</option><option>Defensor Central</option><option>Lateral</option><option>Mediocampista</option><option>Delantero</option></select></div>
+      <div class="fg"><label class="fl">F. nacimiento</label><input id="pm-dob" type="date"></div>
+      <div class="fg"><label class="fl">Altura (cm)</label><input id="pm-h" type="number" placeholder="178"></div>
+    </div>
+    <div class="fr fr3">
+      <div class="fg"><label class="fl">Peso (kg)</label><input id="pm-w" type="number" placeholder="74"></div>
+      <div class="fg"><label class="fl">VO2max (ml/kg/min)</label><input id="pm-vo2" type="number" step="0.1" placeholder="55.0"></div>
+      <div class="fg"><label class="fl">VAM (km/h)</label><input id="pm-vam" type="number" step="0.1" placeholder="17.5"></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label class="fl">Velocidad máxima individual (km/h)</label><input id="pm-vmax" type="number" step="0.1" placeholder="32.0"></div>
+    <div class="st">Historial de lesiones</div>
+    <div id="inj-list"></div>
+    <button class="btn btn-sm" style="margin-top:6px" onclick="addInj()"><i class="ti ti-plus"></i>Agregar lesión</button>
+    <div class="mf"><button class="btn" onclick="closePM()">Cancelar</button><button class="btn btn-p" onclick="savePlayer()"><i class="ti ti-check"></i>Guardar</button></div>
+  </div>
+</div>
+
+<!-- DRILL REPORT MODAL -->
+<div class="ovl" id="drill-modal" style="align-items:flex-start;overflow-y:auto;background:rgba(3,10,22,0.96);padding:0">
+  <div id="drill-content" style="width:100%;max-width:1140px;margin:0 auto;min-height:100vh"></div>
+</div>
+
+<!-- SESSION EDIT MODAL -->
+<div class="ovl" id="sess-edit-modal">
+  <div class="modal" style="width:520px">
+    <div class="mh"><div class="mt">Editar sesión</div><button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px" onclick="closeSessEdit()"><i class="ti ti-x"></i></button></div>
+    <div class="fr fr2">
+      <div class="fg"><label class="fl">Fecha</label><input id="se-date" type="date"></div>
+      <div class="fg"><label class="fl">Dinámica</label>
+        <select id="se-dyn" onchange="toggleSEMatchFields()">
+          <option value="introductorio">Introductorio</option><option value="intensiva">Intensiva</option>
+          <option value="extensiva">Extensiva</option><option value="velocidad">Velocidad</option>
+          <option value="recuperacion">Recuperación</option><option value="partido_oficial">Partido oficial</option>
+          <option value="partido_amistoso">Partido amistoso</option><option value="test">Test</option><option value="otro">Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr fr2">
+      <div class="fg"><label class="fl">Microciclo</label><select id="se-mc"></select></div>
+      <div class="fg"><label class="fl">Día MC</label>
+        <select id="se-mcd"><option value="">—</option><option>MD-5</option><option>MD-4</option><option>MD-3</option><option>MD-2</option><option>MD-1</option><option>MD</option><option>MD+1</option><option>MD+2</option></select>
+      </div>
+    </div>
+    <div id="se-match-meta" style="display:none;background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.2);border-radius:var(--rs);padding:10px;margin-bottom:10px">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--yellow);font-weight:500;margin-bottom:8px"><i class="ti ti-trophy"></i> Datos del partido</div>
+      <div class="fr fr3" style="margin-bottom:0">
+        <div class="fg"><label class="fl">Rival</label><input id="se-rival" list="dl-rivals" placeholder="Nombre del rival"></div>
+        <div class="fg"><label class="fl">Condición</label><select id="se-location"><option value="local">🏠 Local</option><option value="visitante">✈ Visitante</option></select></div>
+        <div class="fg"><label class="fl">Campeonato</label><input id="se-champ" list="dl-champs" placeholder="Liga 1..."></div>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:8px"><label class="fl">Notas</label><textarea id="se-notes" rows="2"></textarea></div>
+    <div class="fg" style="margin-bottom:10px"><label class="fl"><i class="ti ti-brand-youtube" style="font-size:11px;color:#f04b4b"></i> Video URL</label><input id="se-video" type="url" placeholder="https://youtube.com/watch?v=..."></div>
+    <div class="mf"><button class="btn" onclick="closeSessEdit()">Cancelar</button><button class="btn btn-p" onclick="saveSessEdit()"><i class="ti ti-check"></i>Guardar cambios</button></div>
+  </div>
+</div>
+
+<!-- TASK EDIT MODAL -->
+<div class="ovl" id="task-edit-modal">
+  <div class="modal" style="width:560px">
+    <div class="mh"><div class="mt">Editar tarea</div><button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px" onclick="closeTaskEdit()"><i class="ti ti-x"></i></button></div>
+    <div class="fr fr2" style="margin-bottom:8px">
+      <div class="fg"><label class="fl">Nombre</label><input id="te-nombre" placeholder="Nombre de la tarea"></div>
+      <div class="fg"><label class="fl">Clasificación</label>
+        <select id="te-clsf"><option value="">— seleccionar —</option></select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:60px 60px 90px 60px 60px 60px 60px 90px;gap:8px;align-items:end;margin-bottom:8px">
+      <div class="fg"><label class="fl">Largo (m)</label><input type="number" id="te-largo" oninput="calcTE()"></div>
+      <div class="fg"><label class="fl">Ancho (m)</label><input type="number" id="te-ancho" oninput="calcTE()"></div>
+      <div style="background:var(--bdim);border-radius:var(--rs);padding:6px 8px"><div class="fl">Superficie</div><div style="font-size:13px;font-weight:600" id="te-sup">—</div></div>
+      <div class="fg"><label class="fl">Atac.</label><input type="number" id="te-atac" oninput="calcTE()"></div>
+      <div class="fg"><label class="fl">Def.</label><input type="number" id="te-def" oninput="calcTE()"></div>
+      <div class="fg"><label class="fl">Apo.</label><input type="number" id="te-apo" oninput="calcTE()"></div>
+      <div class="fg"><label class="fl">Arq.</label><input type="number" id="te-arq"></div>
+      <div style="background:var(--gdim);border-radius:var(--rs);padding:6px 8px"><div class="fl">m²/Jug</div><div style="font-size:13px;font-weight:600" id="te-mpj">—</div></div>
+    </div>
+    <div class="fr fr2" style="margin-bottom:0">
+      <div class="fg"><label class="fl">Tiempo trabajo (min)</label><input type="number" id="te-tt" placeholder="0"></div>
+      <div class="fg"><label class="fl">Tiempo descanso (min)</label><input type="number" id="te-td" placeholder="0"></div>
+    </div>
+    <div class="fg" style="margin-top:8px;margin-bottom:0">
+      <label class="fl"><i class="ti ti-brand-youtube" style="font-size:10px;color:#f04b4b"></i> Video de la tarea</label>
+      <input type="url" id="te-video" placeholder="https://youtube.com/watch?v=...">
+    </div>
+    <div class="mf"><button class="btn" onclick="closeTaskEdit()">Cancelar</button><button class="btn btn-p" onclick="saveTaskEdit()"><i class="ti ti-check"></i>Guardar</button></div>
+  </div>
+</div>
+
+<div class="notif" id="notif"><i class="ti ti-check"></i><span id="notif-msg">OK</span></div>
+
+<script>
+// ── STATE ──────────────────────────────────────
+// ── SUPABASE CONFIG ────────────────────────────
+const SUPA_URL='https://icqyqmfxcmhhyhmsztnq.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljcXlxbWZ4Y21oaHlobXN6dG5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2OTE1NTAsImV4cCI6MjA5NjI2NzU1MH0.vzbBckCxmdyN3vL0GWuDD0m1_xGc7K3nlxSsMG9eDJ0';
+const TEAM_ID='cesar_vallejo';
+const sb=window.supabase?.createClient(SUPA_URL,SUPA_KEY);
+const DB_KEYS=['sessions','players','microcycles','tasks','rivals','championships','wellness','rpe'];
+
+let DB={sessions:[],players:[],microcycles:[],tasks:[],rivals:[],championships:[],wellness:[],rpe:[]};
+try{const local=localStorage.getItem('tt_db2');if(local){DB=JSON.parse(local);DB_KEYS.forEach(k=>{if(!DB[k])DB[k]=[];});}}catch(e){}
+
+function setSyncStatus(status){
+  const icon=document.getElementById('sync-icon');const txt=document.getElementById('sync-txt');
+  if(!icon||!txt)return;
+  const S={ok:{c:'#34c97b',t:'Sincronizado'},saving:{c:'#f5a623',t:'Guardando...'},loading:{c:'#4f8ef7',t:'Cargando...'},synced:{c:'#34c97b',t:'Actualizado'},offline:{c:'#f04b4b',t:'Sin conexión'},local:{c:'#8b91a8',t:'Solo local'}};
+  const s=S[status]||S.ok;icon.style.background=s.c;txt.textContent=s.t;txt.style.color=s.c;
+}
+
+async function loadDB(){
+  if(!sb){setSyncStatus('local');return;}
+  try{
+    setSyncStatus('loading');
+    const{data,error}=await sb.from('team_data').select('data').eq('team_id',TEAM_ID).maybeSingle();
+    if(error)throw error;
+    if(data?.data){
+      DB=data.data;DB_KEYS.forEach(k=>{if(!DB[k])DB[k]=[];});
+      localStorage.setItem('tt_db2',JSON.stringify(DB));
+    }
+    setSyncStatus('ok');
+  }catch(e){console.error('Load error:',e);setSyncStatus('offline');}
+}
+
+function initRealtimeSync(){
+  if(!sb)return;
+  sb.channel('team_changes')
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'team_data',filter:`team_id=eq.${TEAM_ID}`},payload=>{
+      if(!payload.new?.data)return;
+      DB=payload.new.data;DB_KEYS.forEach(k=>{if(!DB[k])DB[k]=[];});
+      localStorage.setItem('tt_db2',JSON.stringify(DB));
+      updateSB();
+      // Refresh active page
+      const pg=document.querySelector('.page.active')?.id?.replace('page-','');
+      if(pg)nav(pg,document.querySelector('.ni.active'));
+      setSyncStatus('synced');
+      notify('↻ Datos actualizados desde otro dispositivo');
+      setTimeout(()=>setSyncStatus('ok'),3000);
+    })
+    .subscribe(status=>{if(status==='SUBSCRIBED')setSyncStatus('ok');});
+}
+
+function save(){
+  localStorage.setItem('tt_db2',JSON.stringify(DB));
+  updateSB();
+  if(!sb){setSyncStatus('local');return;}
+  setSyncStatus('saving');
+  sb.from('team_data').upsert({team_id:TEAM_ID,data:DB,updated_at:new Date().toISOString()},{onConflict:'team_id'})
+    .then(({error})=>{
+      if(error){console.error('Save error:',error);setSyncStatus('offline');}
+      else setSyncStatus('ok');
+    }).catch(()=>setSyncStatus('offline'));
+}
+let pendingCSV=null,editingPlayer=null,modalInj=[],_pmPhoto=null;
+const charts={};
+const CLASIFICACIONES=['Espacios grandes','Espacios medios','Espacios chicos','Duelos','Finalizaciones','Activación física','Activación técnica','Activación físico/técnica','Táctico ofensivo','Táctico defensivo','ABP ofensivo','ABP defensivo','Lúdico','Complemento físico','Complemento técnico','Diferenciado'];
+const CLSF_COLOR={'Espacios grandes':'#34c97b','Espacios medios':'#4f8ef7','Espacios chicos':'#06b6d4','Duelos':'#f04b4b','Finalizaciones':'#f5a623','Activación física':'#a855f7','Activación técnica':'#84cc16','Activación físico/técnica':'#ec4899','Táctico ofensivo':'#f5a623','Táctico defensivo':'#f04b4b','ABP ofensivo':'#34c97b','ABP defensivo':'#4f8ef7','Lúdico':'#06b6d4','Complemento físico':'#a855f7','Complemento técnico':'#84cc16','Diferenciado':'#8b91a8'};
+const METRICS=[
+  {k:'dist',    l:'Distancia',   u:'m',    f:v=>Math.round(v)},
+  {k:'pl',      l:'Player Load', u:'UA',   f:v=>v.toFixed(1)},
+  {k:'mxmin',   l:'m/min',       u:'',     f:v=>v.toFixed(1)},
+  {k:'hsr',     l:'HSR',         u:'m',    f:v=>Math.round(v)},
+  {k:'sprint',  l:'Sprint (m)',  u:'m',    f:v=>Math.round(v)},
+  {k:'sprintN', l:'Nº Sprints',  u:'',     f:v=>Math.round(v)},
+  {k:'acc',     l:'Acc +3',      u:'',     f:v=>Math.round(v)},
+  {k:'dece',    l:'Dec -3',      u:'',     f:v=>Math.round(v)},
+  {k:'topSpd',  l:'Top Speed',   u:'km/h', f:v=>v.toFixed(1)},
+  {k:'pctVmax', l:'% Vmax',      u:'%',    f:v=>v.toFixed(1)}
+];
+const DYN={introductorio:'Introductorio',intensiva:'Intensiva',extensiva:'Extensiva',velocidad:'Velocidad',recuperacion:'Recuperación',partido_oficial:'Partido oficial',partido_amistoso:'Amistoso',test:'Test',otro:'Otro'};
+const DYNBADGE={introductorio:'bt',intensiva:'br',extensiva:'bg',velocidad:'bp',recuperacion:'bb',partido_oficial:'by',partido_amistoso:'bt',test:'bgr',otro:'bgr'};
+
+// ── PHOTO HELPERS ─────────────────────────────
+function compressPhoto(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=220;
+        const ctx=canvas.getContext('2d');
+        const minD=Math.min(img.width,img.height);
+        const sx=(img.width-minD)/2,sy=(img.height-minD)/2;
+        ctx.beginPath();ctx.arc(110,110,110,0,Math.PI*2);ctx.clip();
+        ctx.drawImage(img,sx,sy,minD,minD,0,0,220,220);
+        resolve(canvas.toDataURL('image/jpeg',0.75));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function playerPhoto(p,size=36,fs=13){
+  if(p&&p.photo)return`<img src="${p.photo}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--border2)">`;
+  const name=p?p.name:'?';
+  return`<div class="av" style="background:${avc(name)};width:${size}px;height:${size}px;font-size:${fs}px;flex-shrink:0">${ini(name)}</div>`;
+}
+function renderPhotoPreview(){
+  const wrap=document.getElementById('pm-photo-preview');const del=document.getElementById('pm-del-photo');if(!wrap)return;
+  const name=document.getElementById('pm-n')?.value.trim()||'?';
+  if(_pmPhoto){
+    wrap.innerHTML=`<img src="${_pmPhoto}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;display:block">`;
+    if(del)del.style.display='inline-flex';
+  }else{
+    wrap.innerHTML=`<div class="av" style="background:${avc(name)};width:80px;height:80px;font-size:26px;margin:0 auto">${ini(name)||'?'}</div>`;
+    if(del)del.style.display='none';
+  }
+}
+async function handlePhotoUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>6*1024*1024){notify('Foto muy grande (máx. 6 MB)',false);return;}
+  notify('Procesando foto...');
+  _pmPhoto=await compressPhoto(file);
+  renderPhotoPreview();notify('Foto lista — guardá el perfil');
+  e.target.value='';
+}
+function removePhoto(){_pmPhoto=null;renderPhotoPreview();}
+
+// ── PERSIST ───────────────────────────────────
+function notify(msg,ok=true){
+  document.getElementById('notif-msg').textContent=msg;
+  const n=document.getElementById('notif');
+  n.style.borderColor=ok?'var(--green)':'var(--red)';n.style.color=ok?'var(--green)':'var(--red)';
+  n.classList.add('show');setTimeout(()=>n.classList.remove('show'),3000);
+}
+function updateSB(){
+  document.getElementById('sess-count').textContent=DB.sessions.length;
+  document.getElementById('kpi-s').textContent=DB.sessions.length;
+  document.getElementById('kpi-p').textContent=DB.players.length;
+  document.getElementById('kpi-m').textContent=DB.sessions.filter(s=>s.dynamic==='partido_oficial').length;
+  document.getElementById('kpi-mc').textContent=DB.microcycles.length;
+  const last=DB.sessions[DB.sessions.length-1];
+  if(last){document.getElementById('kpi-ld').textContent=last.fecha;document.getElementById('kpi-lt').textContent=DYN[last.dynamic]||last.dynamic;}
+}
+
+// ── NAV ───────────────────────────────────────
+const PAGES={
+  dashboard:['Dashboard','Resumen general'],upload:['Cargar sesión','Importar Catapult CSV'],
+  session:['Análisis de sesión','Comparación por dinámica y tarea'],
+  microcycle:['Microciclo','Sesiones agrupadas y comparación entre microciclos'],
+  match:['Análisis de partido','Métricas de partidos y comparación'],
+  pct:['% de partido','Sesión vs promedio últimos N partidos oficiales (90+ min)'],
+  players:['Jugadores','Perfiles del plantel'],acwr:['Carga ACWR','Ratio carga aguda:crónica'],
+  history:['Historial','Registro completo'],
+  tasks:['Biblioteca de tareas','Tareas registradas con características y métricas de intensidad'],
+  wellness:['Bienestar & RPE','Registro diario de carga interna del plantel'],
+  daily:['Resumen Diario','Gestión de carga interna — datos del día con gama de colores']
+};
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const m=PAGES[id];document.getElementById('ptitle').textContent=m[0];document.getElementById('psub').textContent=m[1];
+  if(id==='dashboard')renderDash();
+  if(id==='upload')refreshMCSel();
+  if(id==='session')initSA();
+  if(id==='microcycle')initMC();
+  if(id==='match')initMA();
+  if(id==='pct')initPCT();
+  if(id==='players')renderPlayers();
+  if(id==='acwr')renderACWR();
+  if(id==='history')renderHistory();
+  if(id==='tasks')initTaskLibrary();
+  if(id==='wellness')initWellness();
+  if(id==='daily')initDaily();
+}
+
+// ── CSV ───────────────────────────────────────
+function handleFile(e){
+  const file=e.target.files[0];if(!file)return;
+  document.getElementById('up-title').textContent=file.name;
+  Papa.parse(file,{header:true,skipEmptyLines:true,encoding:'UTF-8',complete:r=>processCSV(r.data,file.name)});
+}
+function fc(keys,...cs){for(const c of cs){const f=keys.find(k=>k.toLowerCase().includes(c.toLowerCase()));if(f)return f;}return null;}
+function processCSV(rows,filename){
+  if(!rows.length){notify('Archivo vacío',false);return;}
+  const keys=Object.keys(rows[0]);
+  const C={
+    name:fc(keys,'name','nombre'),fecha:fc(keys,'fecha','date'),
+    dist:fc(keys,'distancia','distance'),mxmin:fc(keys,'mts x min','m/min','mts_x'),
+    pl:fc(keys,'player load','playerload'),hsr:fc(keys,'hsr'),
+    tiempo:fc(keys,'tiempo','time','duration'),
+    sprintM:fc(keys,'sprint"','sprint '),sprintN:fc(keys,'sprint #','sprint_#'),
+    acc:fc(keys,'acc'),dece:fc(keys,'dece'),topSpd:fc(keys,'top speed','top_speed'),
+    pctV:fc(keys,'percentage','percent','pct','porcentaje')
+  };
+  if(!C.sprintM)C.sprintM=keys.find(k=>/^sprint$/i.test(k.trim()))||keys.find(k=>k.toLowerCase().startsWith('sprint'));
+  const records=rows.map(r=>{
+    const raw=(r[C.name]||'').trim();
+    const di=raw.lastIndexOf(' - ');
+    return{playerName:di>-1?raw.substring(0,di).trim():raw,period:di>-1?raw.substring(di+3).trim():'SESIÓN',
+      dist:parseFloat(r[C.dist])||0,mxmin:parseFloat(r[C.mxmin])||0,pl:parseFloat(r[C.pl])||0,
+      hsr:parseFloat(r[C.hsr])||0,sprint:parseFloat(r[C.sprintM])||0,sprintN:parseFloat(r[C.sprintN])||0,
+      acc:parseFloat(r[C.acc])||0,dece:parseFloat(r[C.dece])||0,
+      topSpd:parseFloat(r[C.topSpd])||0,pctVmax:parseFloat(r[C.pctV])||0,
+      tiempo:r[C.tiempo]||'',fecha:r[C.fecha]||''
+    };
+  }).filter(r=>r.playerName);
+  if(!records.length){notify('Sin filas válidas',false);return;}
+  const periods=[...new Set(records.map(r=>r.period))];
+  const fecha=records[0].fecha;
+  if(fecha){const m=fecha.match(/(\d{2})\/(\d{2})\/(\d{4})/);document.getElementById('sess-date').value=m?`${m[3]}-${m[2]}-${m[1]}`:fecha;}
+  pendingCSV={filename,fecha,records,periods,taskConfigs:{}};
+  // init empty config for each period
+  periods.forEach(p=>{pendingCSV.taskConfigs[p]={nombre:p,clasificacion:'',largo:'',ancho:'',atacantes:'',defensas:'',apoyos:'',arqueros:'',tiempoTrabajo:'',tiempoDescanso:'',videoUrl:''};});
+  renderPreview(records,periods);
+  renderTaskConfig(periods);
+  notify(`${records.length} registros · ${[...new Set(records.map(r=>r.playerName))].length} jugadores`);
+}
+function renderPreview(records,periods){
+  const byP=aggByPlayer(records,'ALL');const list=Object.values(byP);
+  document.getElementById('prev-badge').textContent=pendingCSV.fecha;document.getElementById('prev-badge').className='badge bg';
+  document.getElementById('preview-area').innerHTML=`
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${periods.map(p=>`<span class="badge bb">${p}</span>`).join('')}<span class="badge bgr">${list.length} jugadores</span>
+    </div>
+    <div style="max-height:300px;overflow-y:auto"><table class="tbl">
+      <thead><tr><th>Jugador</th><th class="num">Dist (m)</th><th class="num">PL</th><th class="num">HSR</th><th class="num">Sprint</th><th class="num">Top Spd</th><th class="num">% Vmax</th></tr></thead>
+      <tbody>${list.map(p=>`<tr><td style="font-weight:500">${p.playerName}</td><td class="num">${Math.round(p.dist)}</td><td class="num">${p.pl.toFixed(1)}</td><td class="num">${Math.round(p.hsr)}</td><td class="num">${Math.round(p.sprint)}</td><td class="num">${p.topSpd.toFixed(1)}</td><td class="num"><span class="badge ${p.pctVmax>=85?'br':p.pctVmax>=70?'by':'bg'}">${p.pctVmax.toFixed(1)}%</span></td></tr>`).join('')}
+      </tbody></table></div>`;
+}
+
+// ── TASK CONFIG ───────────────────────────────
+function renderTaskConfig(periods){
+  const wrap=document.getElementById('task-config-wrap');
+  wrap.style.display='block';
+  const clsfOpts=CLASIFICACIONES.map(c=>`<option value="${c}">${c}${c==='Diferenciado'?' ★':''}</option>`).join('');
+  wrap.innerHTML=`<div class="card">
+    <div class="ch"><div><div class="ct"><i class="ti ti-clipboard-list" style="margin-right:6px;color:var(--accent)"></i>Configuración de tareas</div>
+      <div class="cs">Completá las características · "Diferenciado" y descartadas no van a la Biblioteca</div></div>
+      <span class="badge bb" id="tc-badge">${periods.length} tarea(s)</span></div>
+    <div id="tc-cards">${periods.map((p,i)=>renderTaskCardForm(p,i,clsfOpts)).join('')}</div>
+  </div>`;
+}
+function renderTaskCardForm(p,i,clsfOpts){
+  if(!clsfOpts)clsfOpts=CLASIFICACIONES.map(c=>`<option value="${c}">${c}${c==='Diferenciado'?' ★':''}</option>`).join('');
+  const tc=pendingCSV&&pendingCSV.taskConfigs?pendingCSV.taskConfigs[p]:{};
+  if(tc&&tc.discarded){
+    return`<div id="tc-wrap-${i}" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:9px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;opacity:.5">
+      <i class="ti ti-ban" style="color:var(--red);font-size:14px"></i>
+      <span style="font-size:12px;color:var(--text3);flex:1">Tarea descartada: <strong style="color:var(--text2)">${p}</strong></span>
+      <button class="btn btn-sm" onclick="restoreTask(${i})"><i class="ti ti-refresh"></i> Restaurar</button>
+    </div>`;
+  }
+  return`<div id="tc-wrap-${i}" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px;margin-bottom:8px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div style="font-size:11px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:6px">
+        <i class="ti ti-dots"></i>TAREA DETECTADA: <span style="color:var(--text2)">${p}</span>
+      </div>
+      <button class="btn btn-d btn-sm" onclick="discardTask(${i})" title="No incluir esta tarea en la biblioteca"><i class="ti ti-x"></i> Descartar</button>
+    </div>
+    <div class="fr fr2" style="margin-bottom:8px">
+      <div class="fg"><label class="fl">Nombre personalizado</label>
+        <input id="tcn-${i}" value="${tc.nombre||p}" oninput="updateTC(${i},'nombre',this.value)" placeholder="${p}">
+      </div>
+      <div class="fg"><label class="fl">Clasificación</label>
+        <select id="tcc-${i}" onchange="updateTC(${i},'clasificacion',this.value);checkDiferenciado(${i})">
+          <option value="">— seleccionar —</option>${clsfOpts.replace(`value="${tc.clasificacion||''}"`,`value="${tc.clasificacion||''}" selected`)}
+        </select>
+      </div>
+    </div>
+    <div id="tc-fields-${i}" style="${tc.clasificacion==='Diferenciado'?'display:none':''}">
+      <div style="display:grid;grid-template-columns:60px 60px 90px 60px 60px 60px 60px 90px;gap:8px;align-items:end;margin-bottom:8px">
+        <div class="fg"><label class="fl">Largo (m)</label><input type="number" id="tcl-${i}" value="${tc.largo||''}" oninput="updateTC(${i},'largo',this.value);calcTC(${i})"></div>
+        <div class="fg"><label class="fl">Ancho (m)</label><input type="number" id="tca-${i}" value="${tc.ancho||''}" oninput="updateTC(${i},'ancho',this.value);calcTC(${i})"></div>
+        <div style="background:var(--bdim);border-radius:var(--rs);padding:6px 8px;border:1px solid rgba(79,142,247,0.2)">
+          <div class="fl" style="margin-bottom:2px">Superficie</div>
+          <div style="font-size:13px;font-weight:600" id="tc-sup-${i}">${tc.largo&&tc.ancho?tc.largo*tc.ancho+' m²':'— m²'}</div>
+        </div>
+        <div class="fg"><label class="fl">Atac.</label><input type="number" id="tcat-${i}" value="${tc.atacantes||''}" oninput="updateTC(${i},'atacantes',this.value);calcTC(${i})"></div>
+        <div class="fg"><label class="fl">Def.</label><input type="number" id="tcdf-${i}" value="${tc.defensas||''}" oninput="updateTC(${i},'defensas',this.value);calcTC(${i})"></div>
+        <div class="fg"><label class="fl">Apo.</label><input type="number" id="tcap-${i}" value="${tc.apoyos||''}" oninput="updateTC(${i},'apoyos',this.value);calcTC(${i})"></div>
+        <div class="fg"><label class="fl">Arq.</label><input type="number" id="tcar-${i}" value="${tc.arqueros||''}" oninput="updateTC(${i},'arqueros',this.value)"></div>
+        <div style="background:var(--gdim);border-radius:var(--rs);padding:6px 8px;border:1px solid rgba(52,201,123,0.2)">
+          <div class="fl" style="margin-bottom:2px">m²/Jug</div>
+          <div style="font-size:13px;font-weight:600" id="tc-mpj-${i}">— m²</div>
+        </div>
+      </div>
+      <div class="fr fr2" style="margin-bottom:0">
+        <div class="fg"><label class="fl">Tiempo trabajo (min)</label><input type="number" id="tctt-${i}" value="${tc.tiempoTrabajo||''}" oninput="updateTC(${i},'tiempoTrabajo',this.value)" placeholder="0"></div>
+        <div class="fg"><label class="fl">Tiempo descanso (min)</label><input type="number" id="tctd-${i}" value="${tc.tiempoDescanso||''}" oninput="updateTC(${i},'tiempoDescanso',this.value)" placeholder="0"></div>
+      </div>
+      <div class="fg" style="margin-top:8px">
+        <label class="fl"><i class="ti ti-brand-youtube" style="font-size:10px;color:#f04b4b"></i> Video de la tarea (YouTube u otro enlace)</label>
+        <input type="url" id="tcv-${i}" value="${tc.videoUrl||''}" oninput="updateTC(${i},'videoUrl',this.value)" placeholder="https://youtube.com/watch?v=...">
+      </div>
+    </div>
+    ${tc.clasificacion==='Diferenciado'?`<div style="font-size:11px;color:var(--text3);padding:6px 0;display:flex;align-items:center;gap:5px"><i class="ti ti-info-circle"></i>Clasificado como <strong>Diferenciado</strong> — se guardará en la sesión pero no en la Biblioteca de tareas</div>`:''}
+  </div>`;
+}
+function discardTask(idx){
+  if(!pendingCSV)return;
+  const p=pendingCSV.periods[idx];
+  pendingCSV.taskConfigs[p].discarded=true;
+  document.getElementById(`tc-wrap-${idx}`).outerHTML=renderTaskCardForm(p,idx,null);
+  updateDiscardBadge();
+}
+function restoreTask(idx){
+  if(!pendingCSV)return;
+  const p=pendingCSV.periods[idx];
+  pendingCSV.taskConfigs[p].discarded=false;
+  document.getElementById(`tc-wrap-${idx}`).outerHTML=renderTaskCardForm(p,idx,null);
+  updateDiscardBadge();
+}
+function updateDiscardBadge(){
+  if(!pendingCSV)return;
+  const total=pendingCSV.periods.length;
+  const disc=Object.values(pendingCSV.taskConfigs).filter(tc=>tc.discarded).length;
+  const b=document.getElementById('tc-badge');
+  if(b)b.textContent=disc>0?`${total-disc} activa(s) · ${disc} descartada(s)`:total+' tarea(s)';
+}
+function checkDiferenciado(idx){
+  if(!pendingCSV)return;
+  const p=pendingCSV.periods[idx];
+  const val=document.getElementById(`tcc-${idx}`)?.value||'';
+  pendingCSV.taskConfigs[p].clasificacion=val;
+  const fields=document.getElementById(`tc-fields-${idx}`);
+  if(!fields)return;
+  if(val==='Diferenciado'){
+    fields.style.display='none';
+    // add/update info note
+    let note=document.getElementById(`tc-difnote-${idx}`);
+    if(!note){note=document.createElement('div');note.id=`tc-difnote-${idx}`;note.style.cssText='font-size:11px;color:var(--text3);padding:6px 0;display:flex;align-items:center;gap:5px';fields.insertAdjacentElement('afterend',note);}
+    note.innerHTML=`<i class="ti ti-info-circle"></i>Clasificado como <strong>Diferenciado</strong> — se guardará en la sesión pero no en la Biblioteca de tareas`;
+  } else {
+    fields.style.display='';
+    const note=document.getElementById(`tc-difnote-${idx}`);if(note)note.remove();
+  }
+}
+function updateTC(idx,field,value){
+  if(!pendingCSV)return;
+  const p=pendingCSV.periods[idx];
+  if(!pendingCSV.taskConfigs[p])return;
+  pendingCSV.taskConfigs[p][field]=value;
+}
+function calcTC(idx){
+  if(!pendingCSV)return;
+  const tc=pendingCSV.taskConfigs[pendingCSV.periods[idx]];
+  const sup=(parseFloat(tc.largo)||0)*(parseFloat(tc.ancho)||0);
+  const sinArq=(parseInt(tc.atacantes)||0)+(parseInt(tc.defensas)||0)+(parseInt(tc.apoyos)||0);
+  const mpj=(sup&&sinArq)?+(sup/sinArq).toFixed(1):0;
+  const sEl=document.getElementById(`tc-sup-${idx}`);const mEl=document.getElementById(`tc-mpj-${idx}`);
+  if(sEl)sEl.textContent=sup?sup+' m²':'— m²';
+  if(mEl)mEl.textContent=mpj?mpj+' m²':'— m²';
+}
+function aggByPlayer(records,pf){
+  const map={};
+  records.forEach(r=>{
+    if(pf!=='ALL'&&r.period!==pf)return;
+    if(!map[r.playerName])map[r.playerName]={playerName:r.playerName,dist:0,pl:0,mxmin:0,hsr:0,sprint:0,sprintN:0,acc:0,dece:0,topSpd:0,pctVmax:0,tiempo:r.tiempo,_n:0};
+    const m=map[r.playerName];
+    m.dist+=r.dist;m.pl+=r.pl;m.mxmin+=r.mxmin;m.hsr+=r.hsr;m.sprint+=r.sprint;m.sprintN+=r.sprintN;
+    m.acc+=r.acc;m.dece+=r.dece;if(r.topSpd>m.topSpd)m.topSpd=r.topSpd;if(r.pctVmax>m.pctVmax)m.pctVmax=r.pctVmax;m._n++;
+  });
+  return map;
+}
+function avgK(list,k){return list.length?list.reduce((s,p)=>s+p[k],0)/list.length:0;}
+function getSPList(sess,pf){return Object.values(aggByPlayer(sess.records,pf||'ALL'));}
+function teamAvg(sess,pf){const l=getSPList(sess,pf);if(!l.length)return null;const r={};METRICS.forEach(m=>{r[m.k]=avgK(l,m.k);});return r;}
+
+// ── MC MODAL ──────────────────────────────────
+function openMCModal(){document.getElementById('mc-modal').classList.add('open');}
+function closeMCModal(){document.getElementById('mc-modal').classList.remove('open');}
+function saveMC(){
+  const name=document.getElementById('mc-name').value.trim();if(!name){notify('Nombre requerido',false);return;}
+  DB.microcycles.push({id:'mc_'+Date.now(),name,start:document.getElementById('mc-start').value,end:document.getElementById('mc-end').value,notes:document.getElementById('mc-notes').value});
+  save();closeMCModal();refreshMCSel();notify('Microciclo creado: '+name);
+}
+function refreshMCSel(){
+  const s=document.getElementById('sess-mc');
+  s.innerHTML='<option value="">Sin microciclo</option>'+DB.microcycles.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  refreshDataLists();
+}
+function refreshDataLists(){
+  const dr=document.getElementById('dl-rivals');const dc=document.getElementById('dl-champs');
+  if(dr)dr.innerHTML=DB.rivals.map(r=>`<option value="${r}">`).join('');
+  if(dc)dc.innerHTML=DB.championships.map(c=>`<option value="${c}">`).join('');
+}
+function toggleMatchFields(){
+  const dyn=document.getElementById('sess-dyn').value;
+  const show=dyn==='partido_oficial'||dyn==='partido_amistoso';
+  const mf=document.getElementById('match-meta');if(mf)mf.style.display=show?'block':'none';
+}
+function updateRivalList(){
+  const v=document.getElementById('sess-rival').value.trim();
+  if(v&&!DB.rivals.includes(v)){DB.rivals.push(v);save();}
+}
+function updateChampList(){
+  const v=document.getElementById('sess-champ').value.trim();
+  if(v&&!DB.championships.includes(v)){DB.championships.push(v);save();}
+}
+
+// ── SAVE SESSION ──────────────────────────────
+function saveSession(){
+  if(!pendingCSV){notify('Primero cargá un archivo',false);return;}
+  const dyn=document.getElementById('sess-dyn').value;
+  const isMatch=dyn==='partido_oficial'||dyn==='partido_amistoso';
+  const rival=isMatch?(document.getElementById('sess-rival')?.value.trim()||''):'';
+  const location=isMatch?(document.getElementById('sess-location')?.value||''):'';
+  const championship=isMatch?(document.getElementById('sess-champ')?.value.trim()||''):'';
+  // Update rivals/championships lists
+  if(rival&&!DB.rivals.includes(rival))DB.rivals.push(rival);
+  if(championship&&!DB.championships.includes(championship))DB.championships.push(championship);
+  const sess={id:'s_'+Date.now(),filename:pendingCSV.filename,fecha:document.getElementById('sess-date').value||pendingCSV.fecha,dynamic:dyn,type:DYN[dyn]||dyn,records:pendingCSV.records,periods:pendingCSV.periods,microcycle:document.getElementById('sess-mc').value,mcday:document.getElementById('sess-mcd').value,notes:document.getElementById('sess-notes').value,videoUrl:document.getElementById('sess-video')?.value.trim()||'',taskConfigs:pendingCSV.taskConfigs||{},rival,location,championship};
+  DB.sessions.push(sess);
+  // Process task configs → save to DB.tasks with GPS intensity
+  if(pendingCSV.taskConfigs){
+    Object.entries(pendingCSV.taskConfigs).forEach(([period,tc])=>{
+      if(tc.discarded)return; // descartada: no guardar nada
+      const plist=getSPList(sess,period);const metrics={};
+      if(plist.length)METRICS.forEach(m=>{metrics[m.k]=avgK(plist,m.k);});
+      const tt=parseFloat(tc.tiempoTrabajo)||0;
+      const sup=(parseFloat(tc.largo)||0)*(parseFloat(tc.ancho)||0);
+      const sinArq=(parseInt(tc.atacantes)||0)+(parseInt(tc.defensas)||0)+(parseInt(tc.apoyos)||0);
+      const intensity={};
+      if(tt>0){
+        ['dist','pl','hsr','sprint','sprintN','acc','dece'].forEach(k=>{intensity[k+'_min']=metrics[k]?+(metrics[k]/tt).toFixed(2):0;});
+        intensity.mxmin=metrics.mxmin||0;intensity.topSpd=metrics.topSpd||0;intensity.pctVmax=metrics.pctVmax||0;
+      }
+      // Diferenciado: guardar en sess.taskConfigs para análisis de sesión pero NO en DB.tasks (biblioteca)
+      // No guardar en biblioteca: Diferenciado, descartadas, ni partidos
+      if(tc.clasificacion==='Diferenciado')return;
+      if(dyn==='partido_oficial'||dyn==='partido_amistoso')return;
+      DB.tasks.push({id:'task_'+Date.now()+'_'+Math.random().toString(36).substr(2,4),
+        sessionId:sess.id,fecha:sess.fecha,dynamic:dyn,
+        period,nombre:tc.nombre||period,clasificacion:tc.clasificacion||'',
+        largo:parseFloat(tc.largo)||0,ancho:parseFloat(tc.ancho)||0,superficie:sup,
+        atacantes:parseInt(tc.atacantes)||0,defensas:parseInt(tc.defensas)||0,
+        apoyos:parseInt(tc.apoyos)||0,arqueros:parseInt(tc.arqueros)||0,
+        totalSinArq:sinArq,metrosPorJugador:(sup&&sinArq)?+(sup/sinArq).toFixed(1):0,
+        tiempoTrabajo:tt,tiempoDescanso:parseFloat(tc.tiempoDescanso)||0,
+        videoUrl:tc.videoUrl||'',
+        metrics,intensity});
+    });
+  }
+  // Auto-create player profiles
+  const names=[...new Set(pendingCSV.records.map(r=>r.playerName))];
+  names.forEach(name=>{if(!DB.players.find(p=>p.name===name))DB.players.push({name,position:'',number:'',dob:'',height:'',weight:'',vo2:'',vam:'',vmax:'',injuries:[]});});
+  save();pendingCSV=null;
+  document.getElementById('up-title').textContent='Arrastrá o hacé clic';
+  document.getElementById('prev-badge').textContent='Sin archivo';document.getElementById('prev-badge').className='badge bgr';
+  document.getElementById('preview-area').innerHTML='<i class="ti ti-table" style="font-size:36px;display:block;margin-bottom:8px;color:var(--text3)"></i><div style="color:var(--text3);font-size:12px">Subí un archivo para ver la vista previa</div>';
+  const tcw=document.getElementById('task-config-wrap');if(tcw)tcw.style.display='none';
+  const mf=document.getElementById('match-meta');if(mf)mf.style.display='none';
+  const sr=document.getElementById('sess-rival');if(sr)sr.value='';
+  const sc=document.getElementById('sess-champ');if(sc)sc.value='';
+  const sv=document.getElementById('sess-video');if(sv)sv.value='';
+  notify('Sesión guardada · '+sess.periods.length+' tareas · '+names.length+' jugadores');
+  initSA();initMA();initPCT();initMC();renderPlayers();
+}
+
+// ── DASHBOARD ─────────────────────────────────
+function renderDash(){
+  updateSB();if(!DB.sessions.length)return;
+  const last5=DB.sessions.slice(-5);
+  const avgPLs=last5.map(s=>{const l=getSPList(s,'ALL');return l.length?+(l.reduce((a,p)=>a+p.pl,0)/l.length).toFixed(1):0;});
+  if(charts['dpl'])charts['dpl'].destroy();
+  charts['dpl']=new Chart(document.getElementById('dash-pl'),{
+    type:'bar',data:{labels:last5.map(s=>s.fecha),datasets:[{data:avgPLs,backgroundColor:last5.map(s=>s.dynamic==='partido_oficial'?'#f5a623':'#4f8ef7'),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555c75',font:{size:9}}},y:{ticks:{color:'#555c75',font:{size:9}}}}}
+  });
+  const names=[...new Set(DB.sessions.flatMap(s=>s.records.map(r=>r.playerName)))].sort().slice(0,8);
+  const rows=names.map(name=>{
+    const loads=DB.sessions.map(s=>{const b=aggByPlayer(s.records,'ALL');return b[name]?b[name].pl:null;}).filter(v=>v!==null);
+    if(!loads.length)return null;
+    const ac=loads[loads.length-1],ch=loads.reduce((a,b)=>a+b,0)/loads.length,acwr=ch>0?+(ac/ch).toFixed(2):null;
+    return{name,acwr};
+  }).filter(Boolean);
+  document.getElementById('dash-acwr').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>Jugador</th><th>ACWR</th><th>Estado</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.name.split(' ')[0]}</td><td class="num ${acwrCls(r.acwr)}" style="font-weight:600">${r.acwr}</td><td>${acwrBadge(r.acwr)}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--text3);font-size:12px;padding:20px">Cargá sesiones</div>';
+}
+
+// ── SESSION ANALYSIS ──────────────────────────
+function initSA(){
+  popSel('sa-sess',DB.sessions,s=>`${s.fecha} — ${s.type}`,s=>s.id);
+  popSel('sa-player',[{name:'',lbl:'Equipo completo'},...DB.players.map(p=>({name:p.name,lbl:p.name}))],p=>p.lbl,p=>p.name);
+  renderSA();
+}
+function renderSA(){
+  const sid=document.getElementById('sa-sess').value;
+  const cdyn=document.getElementById('sa-dyn').value;
+  const pflt=document.getElementById('sa-player').value;
+  if(!sid){document.getElementById('sa-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">Seleccioná una sesión</div>';return;}
+  const sess=DB.sessions.find(s=>s.id===sid);if(!sess)return;
+  const compareSessions=cdyn?DB.sessions.filter(s=>s.dynamic===cdyn&&s.id!==sid):[];
+  const tc=sess.taskConfigs||{};
+  const tabName=p=>tc[p]&&tc[p].nombre&&tc[p].nombre!==p?`${tc[p].nombre} <span style="font-size:9px;opacity:.6">(${p})</span>`:p;
+  let html=`<div class="tabs" id="sa-tabs"><div class="tab active" onclick="saTab('ALL',this)">Sesión completa</div>${sess.periods.map(p=>`<div class="tab" onclick="saTab('${p}',this)">${tabName(p)}</div>`).join('')}</div><div id="sa-pc"></div>`;
+  document.getElementById('sa-content').innerHTML=html;
+  saRP('ALL',sess,compareSessions,pflt);
+}
+function saTab(period,el){
+  document.querySelectorAll('#sa-tabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  const sess=DB.sessions.find(s=>s.id===document.getElementById('sa-sess').value);if(!sess)return;
+  const cdyn=document.getElementById('sa-dyn').value;
+  const compareSessions=cdyn?DB.sessions.filter(s=>s.dynamic===cdyn&&s.id!==sess.id):[];
+  saRP(period,sess,compareSessions,document.getElementById('sa-player').value);
+}
+function saRP(period,sess,compareSessions,pflt){
+  let plist=getSPList(sess,period);
+  if(pflt)plist=plist.filter(p=>p.playerName===pflt);
+  if(!plist.length){document.getElementById('sa-pc').innerHTML='<div style="color:var(--text3);padding:20px">Sin datos</div>';return;}
+  const display=pflt?plist[0]:{};if(!pflt)METRICS.forEach(m=>{display[m.k]=avgK(plist,m.k);});
+  // Task info banner
+  const tc=(sess.taskConfigs&&period!=='ALL')?sess.taskConfigs[period]:null;
+  let taskBanner='';
+  if(tc&&(tc.clasificacion||tc.superficie||tc.tiempoTrabajo)){
+    const sup=(parseFloat(tc.largo)||0)*(parseFloat(tc.ancho)||0);
+    const sinArq=(parseInt(tc.atacantes)||0)+(parseInt(tc.defensas)||0)+(parseInt(tc.apoyos)||0);
+    const mpj=(sup&&sinArq)?+(sup/sinArq).toFixed(1):0;
+    const clsfCol=CLSF_COLOR[tc.clasificacion]||'var(--accent)';
+    const tt=parseFloat(tc.tiempoTrabajo)||0;
+    taskBanner=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:${tc.videoUrl?'8px':'0'}">
+        ${tc.nombre&&tc.nombre!==period?`<div style="font-size:13px;font-weight:600">${tc.nombre}</div>`:''}
+        ${tc.clasificacion?`<span class="badge" style="background:${clsfCol}22;color:${clsfCol};border:1px solid ${clsfCol}44">${tc.clasificacion}</span>`:''}
+        ${sup?`<span style="font-size:11px;color:var(--text2)"><i class="ti ti-rectangle" style="font-size:10px"></i> ${tc.largo}×${tc.ancho}m = <strong>${sup}m²</strong></span>`:''}
+        ${mpj?`<span style="font-size:11px;color:var(--text2)"><i class="ti ti-user" style="font-size:10px"></i> <strong>${mpj}m²</strong>/jugador (${sinArq} jug. s/arq${tc.arqueros>0?' + '+tc.arqueros+' arq':''})</span>`:''}
+        ${tt?`<span style="font-size:11px;color:var(--text2)"><i class="ti ti-clock" style="font-size:10px"></i> <strong>${tt}min</strong> trabajo${tc.tiempoDescanso?' / '+tc.tiempoDescanso+'min descanso':''}</span>`:''}
+      </div>
+      ${tc.videoUrl?videoWidget(tc.videoUrl):''}
+    </div>`;
+  }
+  // Intensity section (metrics per minute)
+  let intensityHtml='';
+  if(tc&&parseFloat(tc.tiempoTrabajo)>0){
+    const tt=parseFloat(tc.tiempoTrabajo);
+    const INT=[
+      {k:'pl',   l:'PL/min',     u:'UA/min', v:display.pl/tt},
+      {k:'dist', l:'Dist/min',   u:'m/min',  v:display.dist/tt},
+      {k:'hsr',  l:'HSR/min',    u:'m/min',  v:display.hsr/tt},
+      {k:'sprint',l:'Sprint/min',u:'m/min',  v:display.sprint/tt},
+      {k:'acc',  l:'Acc+3/min',  u:'/min',   v:display.acc/tt},
+      {k:'dece', l:'Dec-3/min',  u:'/min',   v:display.dece/tt},
+      {k:'topSpd',l:'Top Speed', u:'km/h',   v:display.topSpd},
+      {k:'pctVmax',l:'% Vmax',   u:'%',      v:display.pctVmax}
+    ];
+    intensityHtml=`<div class="card" style="margin-bottom:12px;border-color:rgba(79,142,247,0.25)">
+      <div class="ch" style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)"><i class="ti ti-bolt"></i> Intensidad relativa (métricas ÷ ${tt} min trabajo)</div></div>
+      <div class="mg m4">
+        ${INT.map(i=>`<div class="mc"><div class="ml">${i.l}</div><div class="mv" style="font-size:16px;color:var(--accent)">${i.v.toFixed(2)} <span class="mu">${i.u}</span></div></div>`).join('')}
+      </div>
+    </div>`;
+  }
+  // comparison
+  let compAvg=null;
+  if(compareSessions.length){
+    const cm={};
+    METRICS.forEach(m=>{
+      const vals=compareSessions.map(cs=>{const l=pflt?getSPList(cs,period).filter(p=>p.playerName===pflt):getSPList(cs,period);return l.length?avgK(l,m.k):null;}).filter(v=>v!==null);
+      cm[m.k]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+    });
+    compAvg=cm;
+  }
+  // KPI rows
+  let kpi='<div class="mg m5">';
+  METRICS.slice(0,5).forEach(m=>{const v=display[m.k]||0;const cv=compAvg?compAvg[m.k]:null;const d=cv?(v-cv)/cv*100:null;kpi+=`<div class="mc"><div class="ml">${m.l}</div><div class="mv">${m.f(v)} <span class="mu">${m.u}</span></div>${d!==null?`<div class="mdelta ${d>0?'up':'down'}">${d>0?'↑':'↓'}${Math.abs(d).toFixed(1)}% vs comp.</div>`:''}</div>`;});
+  kpi+='</div><div class="mg m5" style="margin-bottom:14px">';
+  METRICS.slice(5).forEach(m=>{const v=display[m.k]||0;const cv=compAvg?compAvg[m.k]:null;const d=cv?(v-cv)/cv*100:null;kpi+=`<div class="mc"><div class="ml">${m.l}</div><div class="mv">${m.f(v)} <span class="mu">${m.u}</span></div>${d!==null?`<div class="mdelta ${d>0?'up':'down'}">${d>0?'↑':'↓'}${Math.abs(d).toFixed(1)}%</div>`:''}</div>`;});
+  kpi+='</div>';
+  // charts
+  const chartHtml=compAvg?`<div class="c2" style="margin-bottom:12px"><div class="card"><div class="ch"><div class="ct">Radar vs promedio dinámicas similares</div></div><div class="cw" style="height:200px"><canvas id="sa-radar" role="img" aria-label="Radar comparativo">Radar.</canvas></div></div><div class="card"><div class="ch"><div class="ct">Δ respecto a referencia</div></div><div id="sa-pbars"></div></div></div>`:'';
+  // player table with metric pills
+  const sessAvg={};METRICS.forEach(m=>{sessAvg[m.k]=avgK(plist,m.k);});
+  const tbl=!pflt?`<div class="card"><div class="ch"><div class="ct">Jugadores — ${period==='ALL'?'Sesión completa':period}</div>${compareSessions.length?`<span class="badge bb">vs ${compareSessions.length} sesión(es) ${DYN[document.getElementById('sa-dyn').value]||''}</span>`:''}</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Jugador</th>${METRICS.map(m=>`<th class="num" style="font-size:10px">${m.l}</th>`).join('')}${compAvg?METRICS.map(m=>`<th class="num" style="font-size:10px;color:var(--text3)">Δ${m.l.substring(0,4)}</th>`).join(''):''}</tr></thead><tbody>${plist.map(p=>`<tr><td style="font-weight:500;white-space:nowrap;font-size:12px">${p.playerName}</td>${METRICS.map(m=>`<td class="num" style="padding:5px 5px">${metricPill(p[m.k],sessAvg[m.k],m.f)}</td>`).join('')}${compAvg?METRICS.map(m=>{const cv=compAvg[m.k];if(!cv)return'<td class="num" style="color:var(--text3);font-size:11px">—</td>';const d=(p[m.k]-cv)/cv*100;return`<td class="num ${Math.abs(d)>5?d>0?'up':'down':'neutral'}" style="font-size:11px">${d>0?'+':''}${d.toFixed(0)}%</td>`;}).join(''):''}</tr>`).join('')}</tbody></table></div></div>`:'';
+  document.getElementById('sa-pc').innerHTML=taskBanner+intensityHtml+kpi+chartHtml+tbl;
+  if(compAvg){
+    setTimeout(()=>{
+      if(charts['sa-r'])charts['sa-r'].destroy();
+      const ref=METRICS.map(m=>compAvg[m.k]||1);
+      const norm=METRICS.map((m,i)=>ref[i]>0?display[m.k]/ref[i]*100:100);
+      charts['sa-r']=new Chart(document.getElementById('sa-radar'),{type:'radar',
+        data:{labels:METRICS.map(m=>m.l),datasets:[{label:pflt||'Equipo',data:norm,borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.12)',pointBackgroundColor:'#4f8ef7'},{label:'Referencia',data:METRICS.map(()=>100),borderColor:'rgba(255,255,255,0.2)',backgroundColor:'transparent',borderDash:[4,3],pointRadius:0}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8b91a8',font:{size:10},boxWidth:10}}},scales:{r:{min:0,ticks:{color:'#555c75',font:{size:9},stepSize:25},pointLabels:{color:'#8b91a8',font:{size:9}},grid:{color:'rgba(255,255,255,0.06)'},angleLines:{color:'rgba(255,255,255,0.06)'}}}}
+      });
+      document.getElementById('sa-pbars').innerHTML=METRICS.map(m=>{
+        const cv=compAvg[m.k];const v=display[m.k];if(!cv)return'';
+        const pct=Math.min(150,v/cv*100);const col=pct>115?'var(--red)':pct>100?'var(--yellow)':'var(--green)';
+        return`<div class="pbw"><div class="pbl">${m.l}</div><div class="pbt"><div class="pbf" style="width:${Math.min(100,pct)}%;background:${col}"></div></div><div class="pbv" style="color:${col}">${(pct-100)>0?'+':''}${(pct-100).toFixed(0)}%</div></div>`;
+      }).join('');
+    },100);
+  }
+}
+
+// ── MICROCYCLE ────────────────────────────────
+function initMC(){
+  popSel('mc-sel',DB.microcycles,m=>m.name,m=>m.id);
+  popSel('mc-comp',[{id:'',name:'Sin comparación'},...DB.microcycles],m=>m.name,m=>m.id);
+  renderMC();
+}
+function renderMC(){
+  const mcId=document.getElementById('mc-sel').value;
+  const cId=document.getElementById('mc-comp').value;
+  if(!mcId){document.getElementById('mc-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">No hay microciclos. Crea uno desde "Cargar sesión".</div>';return;}
+  const mc=DB.microcycles.find(m=>m.id===mcId);
+  const mcs=DB.sessions.filter(s=>s.microcycle===mcId).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(!mcs.length){document.getElementById('mc-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">No hay sesiones asignadas a este microciclo.</div>';return;}
+  const compMc=cId?DB.microcycles.find(m=>m.id===cId):null;
+  const compSess=cId?DB.sessions.filter(s=>s.microcycle===cId).sort((a,b)=>a.fecha.localeCompare(b.fecha)):[];
+  const mcT={};METRICS.forEach(m=>{const v=mcs.map(s=>avgK(getSPList(s,'ALL'),m.k));mcT[m.k]=v.reduce((a,b)=>a+b,0);});
+  const cT={};if(compSess.length)METRICS.forEach(m=>{const v=compSess.map(s=>avgK(getSPList(s,'ALL'),m.k));cT[m.k]=v.reduce((a,b)=>a+b,0);});
+  let html=`<div class="card" style="margin-bottom:12px">
+    <div class="ch"><div><div class="ct">${mc.name}</div><div class="cs">${mcs.length} sesiones${mc.start?' · '+mc.start:''}</div></div>${compMc?`<span class="badge by">vs ${compMc.name}</span>`:''}</div>
+    <div class="mg m5">${METRICS.slice(0,5).map(m=>{const v=mcT[m.k];const cv=compSess.length?cT[m.k]:null;const d=cv&&cv>0?(v-cv)/cv*100:null;return`<div class="mc"><div class="ml">${m.l} acum.</div><div class="mv">${m.f(v)} <span class="mu">${m.u}</span></div>${d!==null?`<div class="mdelta ${d>0?'up':'down'}">${d>0?'↑':'↓'}${Math.abs(d).toFixed(1)}% vs ${compMc.name}</div>`:''}</div>`;}).join('')}</div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="ch"><div class="ct">Sesiones del microciclo</div></div>
+    <table class="tbl"><thead><tr><th>Fecha</th><th>Día MC</th><th>Dinámica</th>${METRICS.slice(0,5).map(m=>`<th class="num">${m.l}</th>`).join('')}</tr></thead>
+    <tbody>${mcs.map(s=>{const avg=teamAvg(s,'ALL');return`<tr><td style="font-weight:500">${s.fecha}</td><td><span class="badge bgr">${s.mcday||'—'}</span></td><td><span class="badge ${DYNBADGE[s.dynamic]||'bgr'}">${s.type}</span></td>${METRICS.slice(0,5).map(m=>`<td class="num">${avg?m.f(avg[m.k]):'—'}</td>`).join('')}</tr>`;}).join('')}
+    </tbody></table>
+  </div>
+  <div class="${compSess.length?'c2':''}">
+    <div class="card"><div class="ch"><div class="ct">Player Load diario — ${mc.name}</div></div><div class="cw" style="height:200px"><canvas id="mc-pl" role="img" aria-label="PL MC">PL.</canvas></div></div>
+    ${compSess.length?`<div class="card"><div class="ch"><div class="ct">Comparación de carga acumulada</div></div><div class="cw" style="height:200px"><canvas id="mc-comp" role="img" aria-label="Comp MC">Comp.</canvas></div></div>`:''}
+  </div>`;
+  document.getElementById('mc-content').innerHTML=html;
+  setTimeout(()=>{
+    if(charts['mc-pl'])charts['mc-pl'].destroy();
+    const plV=mcs.map(s=>+(avgK(getSPList(s,'ALL'),'pl')).toFixed(1));
+    charts['mc-pl']=new Chart(document.getElementById('mc-pl'),{type:'bar',
+      data:{labels:mcs.map(s=>s.mcday||s.fecha),datasets:[{label:mc.name,data:plV,backgroundColor:mcs.map(s=>s.dynamic==='partido_oficial'?'#f5a623':'#4f8ef7'),borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555c75',font:{size:9}}},y:{ticks:{color:'#555c75',font:{size:9}}}}}
+    });
+    if(compSess.length&&document.getElementById('mc-comp')){
+      if(charts['mc-c'])charts['mc-c'].destroy();
+      const cV=compSess.map(s=>+(avgK(getSPList(s,'ALL'),'pl')).toFixed(1));
+      const maxL=Math.max(mcs.length,compSess.length);
+      charts['mc-c']=new Chart(document.getElementById('mc-comp'),{type:'line',
+        data:{labels:Array.from({length:maxL},(_,i)=>'D'+(i+1)),datasets:[{label:mc.name,data:plV,borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.1)',fill:true,tension:0.4},{label:compMc.name,data:cV,borderColor:'#f5a623',backgroundColor:'rgba(245,166,35,0.1)',fill:true,tension:0.4}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8b91a8',font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:'#555c75',font:{size:9}}},y:{ticks:{color:'#555c75',font:{size:9}}}}}
+      });
+    }
+  },100);
+}
+
+// ── MATCH ANALYSIS ────────────────────────────
+function matchLabel(s){
+  const loc=s.location==='local'?'🏠 ':s.location==='visitante'?'✈ ':'';
+  const riv=s.rival?`vs ${s.rival}`:s.type;
+  const champ=s.championship?` [${s.championship}]`:'';
+  return`${s.fecha} · ${loc}${riv}${champ}`;
+}
+function initMA(){
+  const ms=DB.sessions.filter(s=>s.dynamic==='partido_oficial');
+  // Populate championship filter
+  const champs=[...new Set(ms.map(s=>s.championship).filter(Boolean))];
+  const cf=document.getElementById('ma-champ-filter');
+  if(cf){const prev=cf.value;cf.innerHTML='<option value="">Todos los campeonatos</option>'+champs.map(c=>`<option value="${c}" ${prev===c?'selected':''}>${c}</option>`).join('');cf.value=prev;}
+  filterMatchSelects();
+  renderMA();
+}
+function filterMatchSelects(){
+  const ms=DB.sessions.filter(s=>s.dynamic==='partido_oficial');
+  const champF=document.getElementById('ma-champ-filter')?.value||'';
+  const filtered=champF?ms.filter(s=>s.championship===champF):ms;
+  popSel('ma-match',filtered,s=>matchLabel(s),s=>s.id);
+  popSel('ma-comp',[{id:'',rival:'',fecha:'',type:'Sin comparación',location:'',championship:''},...filtered],s=>s.id?matchLabel(s):'Sin comparación',s=>s.id);
+  renderMA();
+}
+function renderMA(){
+  const mid=document.getElementById('ma-match').value;
+  const cid=document.getElementById('ma-comp').value;
+  if(!mid){document.getElementById('ma-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:50px"><i class="ti ti-trophy" style="font-size:36px;display:block;margin-bottom:8px"></i>No hay partidos oficiales cargados.<br><span style="font-size:11px">Cargá sesiones con dinámica "Partido oficial"</span></div>';return;}
+  const match=DB.sessions.find(s=>s.id===mid);if(!match)return;
+  const comp=cid?DB.sessions.find(s=>s.id===cid):null;
+  const tM=teamAvg(match,'ALL');const tC=comp?teamAvg(comp,'ALL'):null;
+  const plist=getSPList(match,'ALL').sort((a,b)=>b.pl-a.pl);
+  const cmap=comp?aggByPlayer(comp.records,'ALL'):{};
+
+  // ── MATCH HEADER ──────────────────────────────
+  const locBadge=match.location==='local'
+    ?`<span class="badge bg"><i class="ti ti-home" style="font-size:9px"></i> Local</span>`
+    :match.location==='visitante'
+    ?`<span class="badge bb"><i class="ti ti-plane" style="font-size:9px"></i> Visitante</span>`:'';
+  const champBadge=match.championship?`<span class="badge by">${match.championship}</span>`:'';
+  const compHeader=comp?`
+    <div style="font-size:11px;color:var(--text3);text-align:center;padding:4px 0">vs</div>
+    <div style="text-align:center">
+      <div style="font-size:11px;color:var(--text3)">Comparando con</div>
+      <div style="font-size:14px;font-weight:600">${comp.rival||comp.type}</div>
+      <div style="font-size:11px;color:var(--text3)">${comp.fecha}${comp.championship?' · '+comp.championship:''}</div>
+    </div>`:'';
+
+  let html=`<div class="card" style="margin-bottom:12px;border-color:rgba(245,166,35,0.3)">
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px">
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">${locBadge}${champBadge}</div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:-.5px">${match.rival?'vs '+match.rival:match.type}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">${match.fecha} · ${plist.length} jugadores</div>
+      </div>
+      ${compHeader}
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-width:320px">
+        ${[{k:'dist',l:'Dist. equipo',f:v=>Math.round(v*plist.length)+'m'},{k:'pl',l:'PL promedio',f:v=>v.toFixed(1)},{k:'topSpd',l:'Top Speed',f:v=>v.toFixed(1)+' km/h'}].map(({k,l,f})=>{
+          const v=tM[k];const cv=tC?tC[k]:null;const d=cv?(v-cv)/cv*100:null;
+          return`<div class="mc" style="text-align:center">
+            <div class="ml">${l}</div>
+            <div class="mv" style="font-size:15px">${f(v)}</div>
+            ${d!==null?`<div class="mdelta ${d>0?'up':'down'}">${d>0?'↑':'↓'}${Math.abs(d).toFixed(1)}%</div>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  // ── RADAR + BARS ──────────────────────────────
+  html+=`<div class="c2" style="margin-bottom:12px">
+    <div class="card">
+      <div class="ch"><div class="ct">Radar — métricas del equipo</div>${comp?`<div style="display:flex;gap:10px;font-size:11px"><span style="color:#4f8ef7">■</span>${match.rival||match.fecha} <span style="color:#f5a623">■</span>${comp.rival||comp.fecha}</div>`:''}</div>
+      <div class="cw" style="height:280px"><canvas id="ma-radar" role="img" aria-label="Radar métricas partido">Radar.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Métricas comparadas</div>${comp?`<span class="badge bgr">vs ${comp.rival||comp.fecha}</span>`:''}</div>
+      <div id="ma-bars"></div>
+    </div>
+  </div>`;
+
+  // ── PLAYER TABLE ──────────────────────────────
+  const sortable='font-size:10px;cursor:pointer;user-select:none;white-space:nowrap';
+  html+=`<div class="card">
+    <div class="ch">
+      <div class="ct">Jugadores — ${match.rival?'vs '+match.rival:match.fecha}</div>
+      ${comp?`<span class="badge by">vs ${comp.rival||comp.fecha}</span>`:''}
+    </div>
+    <div style="overflow-x:auto"><table class="tbl" id="ma-ptbl">
+      <thead><tr>
+        <th>Jugador</th>
+        ${METRICS.map(m=>`<th class="num" style="${sortable}" onclick="sortMATable('${m.k}')" title="Ordenar por ${m.l}">${m.l} <i class="ti ti-selector" style="font-size:8px;opacity:.4"></i></th>`).join('')}
+        ${comp?`<th class="num" style="${sortable}" onclick="sortMATable('dPL')">Δ PL <i class="ti ti-selector" style="font-size:8px;opacity:.4"></i></th>`:''}
+      </tr></thead>
+      <tbody id="ma-tbody">
+        ${buildMARows(plist,cmap,METRICS,!!comp)}
+      </tbody>
+    </table></div>
+  </div>`;
+
+  document.getElementById('ma-content').innerHTML=html;
+
+  // Store data for sorting
+  window._maData={plist,cmap,hasComp:!!comp};
+
+  // ── RENDER CHARTS ──────────────────────────────
+  setTimeout(()=>{
+    // Radar chart
+    if(charts['ma-r'])charts['ma-r'].destroy();
+    const maxRef=comp
+      ? METRICS.map(m=>Math.max(tM[m.k]||0,tC[m.k]||0)||1)
+      : METRICS.map(m=>tM[m.k]||1);
+    const normM=METRICS.map((m,i)=>+(tM[m.k]/maxRef[i]*100).toFixed(1));
+    const normC=comp?METRICS.map((m,i)=>+(tC[m.k]/maxRef[i]*100).toFixed(1)):null;
+    charts['ma-r']=new Chart(document.getElementById('ma-radar'),{type:'radar',
+      data:{labels:METRICS.map(m=>m.l),datasets:[
+        {label:match.rival||match.fecha,data:normM,borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.15)',pointBackgroundColor:'#4f8ef7',pointRadius:4,borderWidth:2},
+        ...(normC?[{label:comp.rival||comp.fecha,data:normC,borderColor:'#f5a623',backgroundColor:'rgba(245,166,35,0.1)',pointBackgroundColor:'#f5a623',pointRadius:4,borderWidth:2,borderDash:[5,3]}]:[])
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{color:'#8b91a8',font:{size:10},boxWidth:10,padding:10}}},
+        scales:{r:{min:0,max:110,ticks:{color:'#555c75',font:{size:8},stepSize:25,backdropColor:'transparent'},
+          pointLabels:{color:'#8b91a8',font:{size:9}},
+          grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'}}}}
+    });
+
+    // Horizontal bar chart
+    const mbars=document.getElementById('ma-bars');if(!mbars)return;
+    const barHtml=METRICS.map(m=>{
+      const v=tM[m.k];const cv=tC?tC[m.k]:null;
+      const maxV=cv?Math.max(v,cv):v;
+      const pct=maxV>0?v/maxV*100:0;
+      const pctC=cv&&maxV>0?cv/maxV*100:0;
+      const d=cv?(v-cv)/cv*100:null;
+      const dCls=d!=null?d>5?'up':d<-5?'down':'neutral':'';
+      return`<div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
+          <span style="font-size:11px;color:var(--text2)">${m.l}</span>
+          <span style="display:flex;align-items:center;gap:6px">
+            <strong style="font-size:12px">${m.f(v)} <span style="font-size:10px;color:var(--text3)">${m.u}</span></strong>
+            ${d!=null?`<span class="badge" style="font-size:9px" class="${dCls}">${d>0?'↑+':'↓'}${Math.abs(d).toFixed(1)}%</span>`:''}
+          </span>
+        </div>
+        <div style="position:relative;height:7px;background:var(--bg3);border-radius:4px;overflow:visible">
+          <div style="height:100%;width:${pct.toFixed(1)}%;background:#4f8ef7;border-radius:4px;transition:width .5s"></div>
+          ${cv!=null?`<div style="position:absolute;top:-1px;height:9px;width:3px;background:#f5a623;border-radius:2px;left:${pctC.toFixed(1)}%;transform:translateX(-50%)" title="${comp.rival||comp.fecha}: ${m.f(cv)}"></div>`:''}
+        </div>
+        ${cv!=null?`<div style="font-size:10px;color:var(--text3);margin-top:2px;text-align:right">${comp.rival||comp.fecha}: ${m.f(cv)} ${m.u}</div>`:''}
+      </div>`;
+    }).join('');
+    mbars.innerHTML=barHtml;
+  },100);
+}
+
+function buildMARows(plist,cmap,metrics,hasComp){
+  const matchAvg={};metrics.forEach(m=>{matchAvg[m.k]=plist.length?plist.reduce((a,p)=>a+p[m.k],0)/plist.length:0;});
+  return plist.map(p=>{
+    const cp=cmap[p.playerName];
+    const dPL=cp?(p.pl-cp.pl)/cp.pl*100:null;
+    return`<tr>
+      <td style="font-weight:500;white-space:nowrap;font-size:12px">${p.playerName}</td>
+      ${metrics.map(m=>`<td class="num" style="padding:5px 5px">${metricPill(p[m.k],matchAvg[m.k],m.f)}</td>`).join('')}
+      ${hasComp?`<td class="num ${dPL!=null?Math.abs(dPL)>5?dPL>0?'up':'down':'neutral':'neutral'}" style="font-size:11px">${dPL!=null?(dPL>0?'+':'')+dPL.toFixed(1)+'%':'—'}</td>`:''}
+    </tr>`;
+  }).join('');
+}
+
+let _maSortKey=null,_maSortAsc=false;
+function sortMATable(key){
+  if(!window._maData)return;
+  if(_maSortKey===key)_maSortAsc=!_maSortAsc;else{_maSortKey=key;_maSortAsc=false;}
+  const {plist,cmap,hasComp}=window._maData;
+  const sorted=[...plist].sort((a,b)=>{
+    let av,bv;
+    if(key==='dPL'){const ca=cmap[a.playerName];const cb=cmap[b.playerName];av=ca?(a.pl-ca.pl)/ca.pl*100:0;bv=cb?(b.pl-cb.pl)/cb.pl*100:0;}
+    else{av=a[key]||0;bv=b[key]||0;}
+    return _maSortAsc?av-bv:bv-av;
+  });
+  const tbody=document.getElementById('ma-tbody');if(tbody)tbody.innerHTML=buildMARows(sorted,cmap,METRICS,hasComp);
+}
+
+// ── PCT MATCH ─────────────────────────────────
+function initPCT(){
+  popSel('pct-sess',DB.sessions.filter(s=>s.dynamic!=='partido_oficial'),s=>`${s.fecha} — ${s.type}`,s=>s.id);
+  renderPCT();
+}
+function renderPCT(){
+  const sid=document.getElementById('pct-sess').value;
+  const N=parseInt(document.getElementById('pct-n').value)||4;
+  const period=document.getElementById('pct-period').value;
+  if(!sid){document.getElementById('pct-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">Seleccioná una sesión</div>';return;}
+  const sess=DB.sessions.find(s=>s.id===sid);if(!sess)return;
+  // update period selector
+  const ps=document.getElementById('pct-period');const pv=ps.value;
+  ps.innerHTML='<option value="ALL">Sesión completa</option>'+sess.periods.map(p=>`<option value="${p}">${p}</option>`).join('');
+  if(sess.periods.includes(pv))ps.value=pv;
+  const curPeriod=document.getElementById('pct-period').value;
+  // Official matches
+  const matches=DB.sessions.filter(s=>s.dynamic==='partido_oficial').sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,N);
+  if(!matches.length){document.getElementById('pct-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">No hay partidos oficiales cargados.<br>Cargá sesiones con dinámica "Partido oficial".</div>';return;}
+  // Per-player reference from matches (90+ min filter)
+  const matchRefByPlayer={};
+  matches.forEach(m=>{
+    const byP=aggByPlayer(m.records,'ALL');
+    Object.entries(byP).forEach(([name,data])=>{
+      const t=data.tiempo||'';let mins=0;const tm=t.match(/(\d+):(\d+)/);if(tm)mins=parseInt(tm[1])*60+parseInt(tm[2]);
+      if(mins<88)return;
+      if(!matchRefByPlayer[name])matchRefByPlayer[name]=[];matchRefByPlayer[name].push(data);
+    });
+  });
+  // Team reference
+  const mAvgs=matches.map(m=>{
+    const byP=aggByPlayer(m.records,'ALL');
+    const q=Object.entries(byP).filter(([,d])=>{const t=d.tiempo||'';let mn=0;const tm=t.match(/(\d+):(\d+)/);if(tm)mn=parseInt(tm[1])*60+parseInt(tm[2]);return mn>=88;}).map(([,d])=>d);
+    if(!q.length)return null;
+    const avg={};METRICS.forEach(mt=>{avg[mt.k]=avgK(q,mt.k);});return avg;
+  }).filter(Boolean);
+  const teamRef={};
+  if(mAvgs.length)METRICS.forEach(mt=>{teamRef[mt.k]=mAvgs.reduce((a,b)=>a+b[mt.k],0)/mAvgs.length;});
+  // Current session
+  const curByP=aggByPlayer(sess.records,curPeriod==='ALL'?'ALL':curPeriod);
+  const curList=Object.values(curByP);const teamCur={};METRICS.forEach(m=>{teamCur[m.k]=avgK(curList,m.k);});
+
+  let html='';
+  if(mAvgs.length){
+    html+=`<div class="card" style="margin-bottom:12px">
+      <div class="ch"><div><div class="ct">% de partido — Equipo (media)</div><div class="cs">Ref: ${matches.length} partido(s) oficial(es) · jugadores ≥90 min</div></div><span class="badge bb">${curPeriod==='ALL'?'Sesión completa':curPeriod}</span></div>
+      <div class="mg m5">${METRICS.slice(0,5).map(m=>{const v=teamCur[m.k];const ref=teamRef[m.k];const pct=ref>0?v/ref*100:0;const col=pct>=85?'var(--red)':pct>=70?'var(--yellow)':'var(--green)';return`<div class="mc"><div class="ml">${m.l}</div><div class="mv">${m.f(v)} <span class="mu">${m.u}</span></div><div class="msub" style="color:${col};font-weight:600">${pct.toFixed(0)}% partido</div></div>`;}).join('')}</div>
+      <div class="mg m5">${METRICS.slice(5).map(m=>{const v=teamCur[m.k];const ref=teamRef[m.k];const pct=ref>0?v/ref*100:0;const col=pct>=85?'var(--red)':pct>=70?'var(--yellow)':'var(--green)';return`<div class="mc"><div class="ml">${m.l}</div><div class="mv">${m.f(v)} <span class="mu">${m.u}</span></div><div class="msub" style="color:${col};font-weight:600">${pct.toFixed(0)}% partido</div></div>`;}).join('')}</div>
+    </div>
+    <div class="c2" style="margin-bottom:12px">
+      <div class="card"><div class="ch"><div class="ct">% por métrica vs referencia partido</div></div><div class="cw" style="height:220px"><canvas id="pct-bar" role="img" aria-label="PCT bar">%.</canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Barras de porcentaje</div></div><div id="pct-pbars"></div></div>
+    </div>`;
+  }
+  // Individual table
+  html+=`<div class="card"><div class="ch"><div class="ct">% de partido — Individual</div><div class="cs">Valor | % respecto al promedio de partido individual</div></div>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Jugador</th>${METRICS.map(m=>`<th class="num">${m.l}</th>`).join('')}</tr></thead>
+    <tbody>${curList.map(p=>{
+      const ref=matchRefByPlayer[p.playerName];const ra=ref&&ref.length?Object.fromEntries(METRICS.map(m=>[m.k,avgK(ref,m.k)])):{};
+      return`<tr><td style="font-weight:500;white-space:nowrap">${p.playerName}</td>${METRICS.map(m=>{const v=p[m.k];const rv=ra[m.k];const pct=rv>0?v/rv*100:null;return`<td class="num" style="padding:5px 5px">${metricPill(v,0,m.f,pct)}<div style="font-size:9px;color:var(--text3);text-align:right;margin-top:1px">${pct!=null?pct.toFixed(0)+'%':'—'}</div></td>`;}).join('')}</tr>`;
+    }).join('')}</tbody></table></div></div>`;
+  document.getElementById('pct-content').innerHTML=html;
+  if(mAvgs.length){
+    setTimeout(()=>{
+      if(charts['pct-b'])charts['pct-b'].destroy();
+      const pcts=METRICS.map(m=>{const ref=teamRef[m.k];return ref>0?+(teamCur[m.k]/ref*100).toFixed(1):0;});
+      charts['pct-b']=new Chart(document.getElementById('pct-bar'),{type:'bar',
+        data:{labels:METRICS.map(m=>m.l),datasets:[{label:'% partido',data:pcts,backgroundColor:pcts.map(v=>v>=85?'rgba(240,75,75,0.7)':v>=70?'rgba(245,166,35,0.7)':'rgba(52,201,123,0.7)'),borderRadius:4},{label:'100%',data:METRICS.map(()=>100),type:'line',borderColor:'rgba(255,255,255,0.3)',borderDash:[4,3],pointRadius:0,fill:false}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8b91a8',font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:'#555c75',font:{size:9},maxRotation:45}},y:{ticks:{color:'#555c75',font:{size:9}},max:130}}}
+      });
+      document.getElementById('pct-pbars').innerHTML=METRICS.map(m=>{
+        const ref=teamRef[m.k];const cur=teamCur[m.k];if(!ref)return'';
+        const pct=cur/ref*100;const col=pct>=85?'var(--red)':pct>=70?'var(--yellow)':'var(--green)';
+        return`<div class="pbw"><div class="pbl">${m.l}</div><div class="pbt"><div class="pbf" style="width:${Math.min(100,pct)}%;background:${col}"></div></div><div class="pbv" style="color:${col}">${pct.toFixed(0)}%</div></div>`;
+      }).join('');
+    },100);
+  }
+}
+
+// ── PLAYERS ───────────────────────────────────
+function avc(name){const c=['#4f8ef7','#34c97b','#f5a623','#f04b4b','#a855f7','#06b6d4'];let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))&0xffff;return c[h%c.length];}
+function ini(name){return name.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase();}
+function ageCalc(dob){if(!dob)return'—';return Math.floor((Date.now()-new Date(dob))/(365.25*24*3600*1000));}
+function calcACWR(name){
+  const loads=DB.sessions.map(s=>{const b=aggByPlayer(s.records,'ALL');return b[name]?b[name].pl:null;}).filter(v=>v!==null);
+  if(!loads.length)return null;const ac=loads[loads.length-1];const ch=loads.reduce((a,b)=>a+b,0)/loads.length;
+  return ch>0?+(ac/ch).toFixed(2):null;
+}
+function lastData(name){for(let i=DB.sessions.length-1;i>=0;i--){const b=aggByPlayer(DB.sessions[i].records,'ALL');if(b[name])return b[name];}return null;}
+
+function renderPlayers(){
+  const search=(document.getElementById('pl-search')?.value||'').toLowerCase();
+  const posF=document.getElementById('pl-pos')?.value||'';
+  const filtered=DB.players.filter(p=>p.name.toLowerCase().includes(search)&&(!posF||p.position===posF));
+  const grid=document.getElementById('player-grid');
+  if(!filtered.length){grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)"><i class="ti ti-users" style="font-size:36px;display:block;margin-bottom:8px"></i>${DB.players.length?'Sin resultados':'Cargá sesiones CSV para auto-crear perfiles'}</div>`;return;}
+  grid.innerHTML=filtered.map(p=>{
+    const idx=DB.players.indexOf(p);const acwr=calcACWR(p.name);
+    return`<div class="pcrd" onclick="showPDetail(${idx})" style="position:relative">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px">
+        ${playerPhoto(p,40,14)}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:1px">${p.position||'Sin posición'}${p.number?' · #'+p.number:''}</div>
+        </div>
+        <button class="btn btn-sm" style="padding:3px 7px;flex-shrink:0;font-size:10px" onclick="event.stopPropagation();openPlayerModal(${idx})" title="Editar jugador">
+          <i class="ti ti-edit" style="font-size:11px"></i>
+        </button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;font-size:10px">
+        <div><div style="font-size:12px;font-weight:600">${p.vmax||'—'}</div><div style="color:var(--text3)">Vmax</div></div>
+        <div><div style="font-size:12px;font-weight:600">${p.vam||'—'}</div><div style="color:var(--text3)">VAM</div></div>
+        <div><div style="font-size:12px;font-weight:600">${p.vo2||'—'}</div><div style="color:var(--text3)">VO2</div></div>
+      </div>
+      ${acwr!==null?`<div style="margin-top:6px;text-align:right"><span class="badge ${acwrBC(acwr)}">ACWR ${acwr}</span></div>`:''}
+      ${p.photo?'':`<div style="margin-top:5px;padding-top:5px;border-top:1px solid var(--border);text-align:center"><span style="font-size:9px;color:var(--text3)"><i class="ti ti-camera" style="font-size:9px"></i> Sin foto</span></div>`}
+    </div>`;
+  }).join('');
+}
+
+function showPDetail(idx){
+  const p=DB.players[idx];
+  document.getElementById('pl-list-view').style.display='none';
+  document.getElementById('pl-detail-view').style.display='block';
+  const acwr=calcACWR(p.name);const ld=lastData(p.name);
+  const allLoads=DB.sessions.map(s=>{const b=aggByPlayer(s.records,'ALL');return b[p.name]?{fecha:s.fecha,pl:b[p.name].pl,dif:playerHasDif(s,p.name),dynamic:s.dynamic}:null;}).filter(Boolean);
+  const inj=(p.injuries||[]).map(inj=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg3);border-radius:var(--rs);margin-bottom:5px;font-size:12px"><div style="width:8px;height:8px;border-radius:50%;background:${inj.active?'var(--red)':'var(--green)'};flex-shrink:0"></div><div style="flex:1"><strong>${inj.type}</strong> — ${inj.zone}</div><div style="color:var(--text3)">${inj.date||''}</div><span class="badge ${inj.active?'br':'bg'}">${inj.active?'Activa':'Alta'}</span></div>`).join('')||'<div style="color:var(--text3);font-size:11px;padding:6px 0">Sin lesiones registradas</div>';
+  document.getElementById('pl-detail-content').innerHTML=`
+    <div class="c2" style="margin-bottom:12px">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          ${playerPhoto(p,64,20)}
+          <div style="flex:1"><div style="font-size:17px;font-weight:700">${p.name}</div><div style="color:var(--text3);font-size:12px;margin-top:2px">${p.position||'—'}${p.number?' · Nº'+p.number:''}${ageCalc(p.dob)!=='—'?' · '+ageCalc(p.dob)+' años':''}</div>${acwr!==null?`<span class="badge ${acwrBC(acwr)}" style="margin-top:5px;display:inline-block">ACWR ${acwr} — ${acwrLabel(acwr)}</span>`:''}</div>
+          <button class="btn btn-sm" style="flex-shrink:0" onclick="openPlayerModal(${idx})"><i class="ti ti-edit"></i>Editar</button>
+        </div>
+        <div class="mg m3">
+          <div class="mc"><div class="ml">VO2max</div><div class="mv" style="font-size:15px">${p.vo2||'—'} <span class="mu">ml/kg</span></div></div>
+          <div class="mc"><div class="ml">VAM</div><div class="mv" style="font-size:15px">${p.vam||'—'} <span class="mu">km/h</span></div></div>
+          <div class="mc"><div class="ml">Vmax individual</div><div class="mv" style="font-size:15px">${p.vmax||'—'} <span class="mu">km/h</span></div></div>
+          <div class="mc"><div class="ml">Altura</div><div class="mv" style="font-size:15px">${p.height||'—'} <span class="mu">cm</span></div></div>
+          <div class="mc"><div class="ml">Peso</div><div class="mv" style="font-size:15px">${p.weight||'—'} <span class="mu">kg</span></div></div>
+          <div class="mc"><div class="ml">Sesiones GPS</div><div class="mv" style="font-size:15px">${allLoads.length}</div>${allLoads.filter(l=>l.dif).length?`<div class="msub">${allLoads.filter(l=>l.dif).length} con diferenciado</div>`:''}</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Última sesión GPS</div></div>
+        ${ld?`<div class="mg m3" style="margin-bottom:10px">
+          <div class="mc"><div class="ml">Distancia</div><div class="mv" style="font-size:15px">${Math.round(ld.dist)} <span class="mu">m</span></div></div>
+          <div class="mc"><div class="ml">Player Load</div><div class="mv" style="font-size:15px">${ld.pl.toFixed(1)}</div></div>
+          <div class="mc"><div class="ml">Top Speed</div><div class="mv" style="font-size:15px">${ld.topSpd.toFixed(1)} <span class="mu">km/h</span></div></div>
+        </div>
+        ${p.vmax?`<div style="margin-bottom:4px;font-size:11px;color:var(--text2)">% Vmax individual (${p.vmax} km/h)</div>
+        <div style="background:var(--bg3);border-radius:4px;overflow:hidden;height:8px;margin-bottom:4px"><div style="background:${ld.topSpd/p.vmax*100>=85?'var(--red)':ld.topSpd/p.vmax*100>=70?'var(--yellow)':'var(--green)'};height:100%;width:${Math.min(100,ld.topSpd/p.vmax*100).toFixed(0)}%"></div></div>
+        <div style="font-size:11px;color:var(--text3)">${(ld.topSpd/p.vmax*100).toFixed(1)}% de su Vmax registrada</div>`:''}`:'<div style="color:var(--text3);font-size:11px;text-align:center;padding:20px">Sin datos GPS</div>'}
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">Historial de lesiones</div></div>${inj}</div>`;
+}
+function closePDetail(){document.getElementById('pl-list-view').style.display='block';document.getElementById('pl-detail-view').style.display='none';}
+function openPlayerModal(idx){
+  editingPlayer=idx!==undefined?idx:null;
+  document.getElementById('pm-title').textContent=editingPlayer!==null?'Editar jugador':'Nuevo jugador';
+  const p=editingPlayer!==null?DB.players[editingPlayer]:{};
+  ['n','num','pos','dob','h','w','vo2','vam','vmax'].forEach(id=>{
+    const el=document.getElementById('pm-'+id);if(!el)return;
+    const map={n:'name',num:'number',pos:'position',dob:'dob',h:'height',w:'weight',vo2:'vo2',vam:'vam',vmax:'vmax'};
+    el.value=p[map[id]]||'';
+  });
+  _pmPhoto=p.photo||null;
+  modalInj=JSON.parse(JSON.stringify(p.injuries||[]));renderInjList();
+  document.getElementById('pm-modal').classList.add('open');
+  setTimeout(renderPhotoPreview,50);
+}
+function closePM(){document.getElementById('pm-modal').classList.remove('open');}
+function renderInjList(){
+  document.getElementById('inj-list').innerHTML=modalInj.map((inj,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 1fr 100px 80px 24px;gap:6px;margin-bottom:6px;align-items:end">
+      <div><label class="fl">Tipo</label><input value="${inj.type||''}" onchange="modalInj[${i}].type=this.value" placeholder="Muscular..."></div>
+      <div><label class="fl">Zona</label><input value="${inj.zone||''}" onchange="modalInj[${i}].zone=this.value" placeholder="Isquio..."></div>
+      <div><label class="fl">Fecha</label><input type="date" value="${inj.date||''}" onchange="modalInj[${i}].date=this.value"></div>
+      <div><label class="fl">Estado</label><select onchange="modalInj[${i}].active=this.value==='1'"><option value="1" ${inj.active?'selected':''}>Activa</option><option value="0" ${!inj.active?'selected':''}>Alta</option></select></div>
+      <div style="padding-bottom:2px"><button class="btn btn-d btn-sm" onclick="modalInj.splice(${i},1);renderInjList()"><i class="ti ti-x"></i></button></div>
+    </div>`).join('');
+}
+function addInj(){modalInj.push({type:'',zone:'',date:'',active:true});renderInjList();}
+function savePlayer(){
+  const name=document.getElementById('pm-n').value.trim();if(!name){notify('Nombre requerido',false);return;}
+  const p={name,number:document.getElementById('pm-num').value,position:document.getElementById('pm-pos').value,
+    dob:document.getElementById('pm-dob').value,height:document.getElementById('pm-h').value,
+    weight:document.getElementById('pm-w').value,vo2:document.getElementById('pm-vo2').value,
+    vam:document.getElementById('pm-vam').value,vmax:document.getElementById('pm-vmax').value,
+    photo:_pmPhoto||null,
+    injuries:JSON.parse(JSON.stringify(modalInj))};
+  if(editingPlayer!==null)DB.players[editingPlayer]=p;else DB.players.push(p);
+  save();closePM();
+  // Refresh all views that show player cards
+  renderPlayers();
+  if(document.getElementById('page-wellness')?.classList.contains('active'))renderWellnessGrid();
+  if(document.getElementById('page-daily')?.classList.contains('active'))renderDaily();
+  if(document.getElementById('pl-detail-view')?.style.display!=='none'&&editingPlayer!==null)showPDetail(editingPlayer);
+  notify(editingPlayer!==null?`Perfil actualizado — ${p.name}`:'Jugador agregado');
+}
+
+// ── ACWR ──────────────────────────────────────
+// Helper: check if a player did differentiated work in a given session
+function playerHasDif(sess,playerName){
+  if(!sess.taskConfigs)return false;
+  const difPeriods=Object.entries(sess.taskConfigs)
+    .filter(([,tc])=>tc.clasificacion==='Diferenciado'&&!tc.discarded)
+    .map(([p])=>p);
+  if(!difPeriods.length)return false;
+  return difPeriods.some(p=>{const byP=aggByPlayer(sess.records,p);return!!byP[playerName];});
+}
+
+let acwrInst=null;
+function renderACWR(){
+  const names=[...new Set(DB.sessions.flatMap(s=>s.records.map(r=>r.playerName)))].sort();
+  const rows=names.map(name=>{
+    const sessLoads=DB.sessions.map(s=>{const b=aggByPlayer(s.records,'ALL');return b[name]?{pl:b[name].pl,dif:playerHasDif(s,name),fecha:s.fecha}:null;}).filter(v=>v!==null);
+    if(!sessLoads.length)return null;
+    const loads=sessLoads.map(s=>s.pl);
+    const ac=loads[loads.length-1];const ch=loads.reduce((a,b)=>a+b,0)/loads.length;const acwr=ch>0?+(ac/ch).toFixed(2):null;
+    const lastDif=sessLoads[sessLoads.length-1].dif;
+    return{name,acute:ac.toFixed(1),chronic:ch.toFixed(1),acwr,lastDif};
+  }).filter(Boolean);
+  document.getElementById('acwr-squad').innerHTML=rows.length?`
+    <table class="tbl"><thead><tr><th>Jugador</th><th class="num">Carga aguda</th><th class="num">Carga crónica</th><th class="num">ACWR</th><th>Estado</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr>
+      <td style="font-weight:500">${r.name}</td>
+      <td class="num">${r.acute} ${r.lastDif?'<span class="badge" style="font-size:9px;background:rgba(139,145,168,0.15);color:var(--text2);margin-left:3px" title="Última sesión: trabajo diferenciado">Dif.</span>':''}</td>
+      <td class="num">${r.chronic}</td>
+      <td class="num ${acwrCls(r.acwr)}" style="font-weight:600">${r.acwr??'—'}</td>
+      <td>${r.acwr!==null?acwrBadge(r.acwr):''}</td>
+    </tr>`).join('')}</tbody></table>
+    <div style="font-size:10px;color:var(--text3);padding:6px 10px;border-top:1px solid var(--border)">
+      <span class="badge" style="font-size:9px;background:rgba(139,145,168,0.15);color:var(--text2)">Dif.</span>
+      La carga de los periodos <strong>Diferenciado</strong> está incluida en el cálculo de carga aguda y crónica
+    </div>`:'<div style="color:var(--text3);font-size:12px;padding:20px;text-align:center">Cargá sesiones para calcular el ACWR</div>';
+  const sel=document.getElementById('acwr-psel');sel.innerHTML=names.map(n=>`<option>${n}</option>`).join('');
+  renderACWRChart();
+}
+function renderACWRChart(){
+  const name=document.getElementById('acwr-psel').value;
+  const sessData=DB.sessions.map(s=>{const b=aggByPlayer(s.records,'ALL');return b[name]?{fecha:s.fecha,pl:b[name].pl,dif:playerHasDif(s,name)}:null;}).filter(Boolean);
+  if(!sessData.length)return;
+  const acwrData=sessData.map((r,i)=>{const w=sessData.slice(Math.max(0,i-3),i+1);const ch=w.reduce((a,b)=>a+b.pl,0)/w.length;return{fecha:r.fecha,acwr:+(r.pl/ch).toFixed(2),acute:r.pl,chronic:+ch.toFixed(1),dif:r.dif};});
+  if(acwrInst)acwrInst.destroy();
+  // Point colors: dif=white diamond, otherwise by ACWR zone
+  const ptColors=acwrData.map(d=>d.dif?'#ffffff':d.acwr>1.5?'#f04b4b':d.acwr>1.3?'#f5a623':d.acwr<0.8?'#4f8ef7':'#34c97b');
+  const ptStyles=acwrData.map(d=>d.dif?'rectRot':'circle');
+  const ptRadius=acwrData.map(d=>d.dif?6:4);
+  const ptBorder=acwrData.map(d=>d.dif?'#8b91a8':undefined);
+  acwrInst=new Chart(document.getElementById('acwr-line'),{type:'line',
+    data:{labels:acwrData.map(d=>d.fecha),datasets:[
+      {label:'ACWR',data:acwrData.map(d=>d.acwr),borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.08)',fill:true,tension:0.4,yAxisID:'y',
+        pointBackgroundColor:ptColors,pointBorderColor:ptBorder,pointStyle:ptStyles,pointRadius:ptRadius,pointHoverRadius:7},
+      {label:'Carga aguda',data:acwrData.map(d=>d.acute),borderColor:'#f04b4b',borderDash:[4,3],fill:false,tension:0.3,yAxisID:'y1',pointRadius:2},
+      {label:'Carga crónica',data:acwrData.map(d=>d.chronic),borderColor:'#34c97b',borderDash:[4,3],fill:false,tension:0.3,yAxisID:'y1',pointRadius:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#8b91a8',font:{size:10},boxWidth:10,padding:8}},
+        tooltip:{callbacks:{afterLabel:ctx=>{if(acwrData[ctx.dataIndex]?.dif&&ctx.datasetIndex===0)return'⬡ Sesión con trabajo diferenciado';}}}
+      },
+      scales:{y:{min:0.4,max:1.9,ticks:{color:'#555c75',font:{size:9}},title:{display:true,text:'ACWR',color:'#555c75',font:{size:9}}},y1:{position:'right',ticks:{color:'#555c75',font:{size:9}},grid:{drawOnChartArea:false},title:{display:true,text:'PL',color:'#555c75',font:{size:9}}},x:{ticks:{color:'#555c75',font:{size:9},maxRotation:45,autoSkip:true,maxTicksLimit:10}}}}
+  });
+  // legend note
+  const wrap=document.getElementById('acwr-line').parentElement;
+  let note=wrap.querySelector('.dif-note');
+  if(!note){note=document.createElement('div');note.className='dif-note';note.style.cssText='font-size:10px;color:var(--text3);margin-top:5px;display:flex;align-items:center;gap:5px';wrap.appendChild(note);}
+  const hasDifSessions=acwrData.some(d=>d.dif);
+  note.innerHTML=hasDifSessions?'<span style="display:inline-block;width:8px;height:8px;background:#fff;border:1px solid #8b91a8;transform:rotate(45deg);flex-shrink:0"></span> Punto blanco = sesión con trabajo Diferenciado incluido en la carga':'';
+}
+
+// ── HISTORY ───────────────────────────────────
+function renderHistory(){
+  const flt=document.getElementById('hist-f').value;
+  const filtered=DB.sessions.filter(s=>!flt||s.dynamic===flt);
+  if(!filtered.length){document.getElementById('hist-table').innerHTML='<div style="color:var(--text3);text-align:center;padding:30px;font-size:12px">Sin sesiones</div>';return;}
+  document.getElementById('hist-table').innerHTML=`<table class="tbl"><thead><tr><th>Fecha</th><th>Dinámica</th><th>Rival/Info</th><th>Microciclo</th><th>Día MC</th><th class="num">Jugadores</th><th class="num">PL medio</th><th>Video</th><th>Notas</th><th></th></tr></thead><tbody>
+  ${filtered.map(s=>{
+    const list=getSPList(s,'ALL');const n=list.length;
+    const aPL=n?(list.reduce((a,p)=>a+p.pl,0)/n).toFixed(1):0;
+    const mc=DB.microcycles.find(m=>m.id===s.microcycle);
+    const idx=DB.sessions.indexOf(s);
+    const rivalInfo=s.rival?`<span style="font-size:11px;color:var(--text2)">vs ${s.rival}${s.location?' ('+s.location+')':''}</span>`:'—';
+    const videoIcon=s.videoUrl?`<a href="${s.videoUrl}" target="_blank" rel="noopener" title="${s.videoUrl}" style="color:var(--red)"><i class="ti ti-brand-youtube"></i></a>`:'<span style="color:var(--text3)">—</span>';
+    return`<tr>
+      <td style="font-weight:500;white-space:nowrap">${s.fecha}</td>
+      <td><span class="badge ${DYNBADGE[s.dynamic]||'bgr'}">${s.type}</span></td>
+      <td>${rivalInfo}</td>
+      <td style="font-size:11px;color:var(--text3)">${mc?mc.name:'—'}</td>
+      <td><span class="badge bgr">${s.mcday||'—'}</span></td>
+      <td class="num">${n}</td><td class="num">${aPL}</td>
+      <td style="text-align:center">${videoIcon}</td>
+      <td style="font-size:11px;color:var(--text3);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.notes||''}">${s.notes||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" style="padding:3px 7px;margin-right:4px" onclick="editSess(${idx})" title="Editar sesión"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-d btn-sm" onclick="delSess(${idx})"><i class="ti ti-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('')}</tbody></table>`;
+}
+function delSess(i){if(!confirm('¿Eliminar esta sesión?'))return;DB.sessions.splice(i,1);save();renderHistory();notify('Sesión eliminada');}
+function exportFullBackup(){
+  const backup={version:2,exportedAt:new Date().toISOString(),teamId:TEAM_ID,data:DB};
+  const json=JSON.stringify(backup,null,2);
+  const date=new Date().toISOString().split('T')[0];
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(json);
+  a.download=`gestion_ct_backup_${date}.json`;
+  a.click();
+  notify(`Backup exportado — ${DB.sessions.length} sesiones · ${DB.players.length} jugadores · ${DB.wellness.length} registros wellness`);
+}
+function importBackup(event){
+  const file=event.target.files[0];if(!file)return;
+  if(!confirm('⚠️ Esto va a REEMPLAZAR todos los datos actuales con el backup. ¿Continuar?')){event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const backup=JSON.parse(e.target.result);
+      const data=backup.data||backup;
+      DB_KEYS.forEach(k=>{if(data[k])DB[k]=data[k];else DB[k]=DB[k]||[];});
+      save();
+      updateSB();renderDash();renderHistory();renderPlayers();
+      notify(`Backup restaurado — ${DB.sessions.length} sesiones · ${DB.players.length} jugadores`);
+    }catch(err){notify('Error al leer el backup. Asegurate de subir el archivo .json correcto.',false);}
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+function exportData(){
+  if(!DB.sessions.length)return;
+  const rows=DB.sessions.flatMap(s=>s.records.map(r=>({fecha:s.fecha,dinamica:s.dynamic,periodo:r.period,jugador:r.playerName,dist:r.dist,pl:r.pl,hsr:r.hsr,sprint:r.sprint,topSpeed:r.topSpd,pctVmax:r.pctVmax})));
+  const csv=Papa.unparse(rows);const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='trackteam_export.csv';a.click();notify('CSV exportado');
+}
+
+// ── TASK LIBRARY ──────────────────────────────
+function initTaskLibrary(){
+  // populate clasificacion filter
+  const sel=document.getElementById('tl-clsf');
+  const current=sel.value;
+  sel.innerHTML='<option value="">Todas</option>'+CLASIFICACIONES.filter(c=>c!=='Diferenciado').map(c=>`<option value="${c}" ${current===c?'selected':''}>${c}</option>`).join('');
+  renderTaskLibrary();
+}
+function renderTaskLibrary(){
+  if(!DB.tasks.length){document.getElementById('task-library-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px;font-size:12px"><i class="ti ti-books" style="font-size:36px;display:block;margin-bottom:8px"></i>Cargá sesiones con configuración de tareas para poblar la biblioteca</div>';return;}
+  const search=(document.getElementById('tl-search')?.value||'').toLowerCase();
+  const clsfF=document.getElementById('tl-clsf')?.value||'';
+  const dynF=document.getElementById('tl-dyn')?.value||'';
+  let tasks=DB.tasks.filter(t=>
+    (!search||t.nombre.toLowerCase().includes(search)||t.clasificacion.toLowerCase().includes(search))&&
+    (!clsfF||t.clasificacion===clsfF)&&
+    (!dynF||t.dynamic===dynF)
+  );
+  if(!tasks.length){document.getElementById('task-library-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">Sin tareas que coincidan con los filtros</div>';return;}
+  // Group by clasificacion
+  const groups={};
+  tasks.forEach(t=>{const g=t.clasificacion||'Sin clasificar';if(!groups[g])groups[g]=[];groups[g].push(t);});
+  let html='';
+  Object.entries(groups).forEach(([clsf,list])=>{
+    const col=CLSF_COLOR[clsf]||'var(--text3)';
+    html+=`<div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:${col};margin-bottom:8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid ${col}33;padding-bottom:5px">
+        <i class="ti ti-tag"></i>${clsf} <span style="color:var(--text3);font-weight:400">(${list.length})</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
+        ${list.map(t=>renderTaskCard(t,col)).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('task-library-content').innerHTML=html;
+}
+function renderTaskCard(t,col){
+  const INT=t.intensity&&t.tiempoTrabajo>0;
+  const hasDim=t.superficie>0;
+  const hasPlayers=t.totalSinArq>0;
+  return`<div style="background:var(--bg2);border:1px solid var(--border);border-left:3px solid ${col||'var(--accent)'};border-radius:var(--rs);padding:11px;cursor:pointer;transition:border-color .15s,box-shadow .15s" onclick="showDrillReport('${t.id}')" onmouseover="this.style.boxShadow='0 0 0 2px ${col||'var(--accent)'}44';this.style.borderColor='${col||'var(--accent)'}'" onmouseout="this.style.boxShadow='';this.style.borderColor=''">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:600;line-height:1.3">${t.nombre}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px">${t.fecha} · <span class="badge ${DYNBADGE[t.dynamic]||'bgr'}" style="font-size:9px">${DYN[t.dynamic]||t.dynamic}</span></div>
+      </div>
+      <span style="font-size:9px;color:var(--text3);background:var(--bg3);padding:2px 7px;border-radius:10px;white-space:nowrap;margin-left:6px"><i class="ti ti-chart-bar" style="font-size:8px"></i> Ver reporte</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px">
+      ${hasDim?`<span style="font-size:10px;background:var(--bg3);padding:2px 7px;border-radius:4px;color:var(--text2)"><i class="ti ti-rectangle" style="font-size:9px"></i> ${t.largo}×${t.ancho}m = <strong>${t.superficie}m²</strong></span>`:''}
+      ${hasPlayers?`<span style="font-size:10px;background:var(--bg3);padding:2px 7px;border-radius:4px;color:var(--text2)"><i class="ti ti-user" style="font-size:9px"></i> <strong>${t.metrosPorJugador}m²</strong>/jug (${t.totalSinArq}${t.arqueros?' +'+t.arqueros+'arq':''})</span>`:''}
+      ${t.tiempoTrabajo?`<span style="font-size:10px;background:var(--bg3);padding:2px 7px;border-radius:4px;color:var(--text2)"><i class="ti ti-clock" style="font-size:9px"></i> ${t.tiempoTrabajo}' / ${t.tiempoDescanso||0}'</span>`:''}
+    </div>
+    ${INT?`<div style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:4px"><i class="ti ti-bolt"></i> Intensidad</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px">
+        <div style="text-align:center;background:var(--bg3);border-radius:3px;padding:3px 2px"><div style="font-size:10px;font-weight:600;color:var(--accent)">${t.intensity.pl_min?.toFixed(2)||'—'}</div><div style="font-size:8px;color:var(--text3)">PL/min</div></div>
+        <div style="text-align:center;background:var(--bg3);border-radius:3px;padding:3px 2px"><div style="font-size:10px;font-weight:600;color:var(--accent)">${t.intensity.dist_min?.toFixed(1)||'—'}</div><div style="font-size:8px;color:var(--text3)">Dist/min</div></div>
+        <div style="text-align:center;background:var(--bg3);border-radius:3px;padding:3px 2px"><div style="font-size:10px;font-weight:600;color:var(--accent)">${t.intensity.hsr_min?.toFixed(1)||'—'}</div><div style="font-size:8px;color:var(--text3)">HSR/min</div></div>
+        <div style="text-align:center;background:var(--bg3);border-radius:3px;padding:3px 2px"><div style="font-size:10px;font-weight:600;color:var(--accent)">${t.intensity.topSpd?.toFixed(1)||'—'}</div><div style="font-size:8px;color:var(--text3)">Top km/h</div></div>
+      </div>
+    </div>`:''}
+    ${t.videoUrl?`<div style="border-top:1px solid var(--border);padding-top:7px;margin-top:6px">${videoWidget(t.videoUrl)}</div>`:''}
+    <div style="display:flex;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+      <button class="btn btn-sm" style="flex:1" onclick="event.stopPropagation();editTask('${t.id}')"><i class="ti ti-edit" style="font-size:11px"></i>Editar</button>
+      <button class="btn btn-d btn-sm" onclick="event.stopPropagation();deleteTask('${t.id}')"><i class="ti ti-trash" style="font-size:11px"></i></button>
+    </div>
+  </div>`;
+}
+function exportTasks(){
+  if(!DB.tasks.length)return;
+  const rows=DB.tasks.map(t=>({fecha:t.fecha,dinamica:t.dynamic,periodo:t.period,nombre:t.nombre,clasificacion:t.clasificacion,largo:t.largo,ancho:t.ancho,superficie:t.superficie,atacantes:t.atacantes,defensas:t.defensas,apoyos:t.apoyos,arqueros:t.arqueros,totalSinArq:t.totalSinArq,metrosPorJugador:t.metrosPorJugador,tiempoTrabajo:t.tiempoTrabajo,tiempoDescanso:t.tiempoDescanso,...(t.metrics||{}),...(t.intensity?{pl_min:t.intensity.pl_min,dist_min:t.intensity.dist_min,hsr_min:t.intensity.hsr_min,sprint_min:t.intensity.sprint_min,acc_min:t.intensity.acc_min,dece_min:t.intensity.dece_min,topSpd:t.intensity.topSpd,pctVmax:t.intensity.pctVmax}:{})}));
+  const csv=Papa.unparse(rows);const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='biblioteca_tareas.csv';a.click();notify('Exportado: '+rows.length+' tareas');
+}
+
+// ── DRILL REPORT ──────────────────────────────
+function closeDrillReport(){document.getElementById('drill-modal').classList.remove('open');}
+
+function showDrillReport(taskId){
+  const t=DB.tasks.find(t=>t.id===taskId);if(!t){notify('Tarea no encontrada',false);return;}
+  const sess=DB.sessions.find(s=>s.id===t.sessionId);
+  let playerRows=[];
+  if(sess){
+    const byP=aggByPlayer(sess.records,t.period);
+    playerRows=Object.values(byP).map(row=>{
+      const pl=DB.players.find(p=>p.name===row.playerName);
+      return{...row,position:pl?pl.position:'',photo:pl?pl.photo:null};
+    }).sort((a,b)=>b.dist-a.dist);
+  }
+  const posGroups={};
+  playerRows.forEach(r=>{
+    const pos=r.position||'Sin posición';
+    if(!posGroups[pos])posGroups[pos]=[];
+    posGroups[pos].push(r);
+  });
+  document.getElementById('drill-content').innerHTML=buildDrillHTML(t,playerRows,posGroups);
+  document.getElementById('drill-modal').classList.add('open');
+  setTimeout(()=>initDrillCharts(t,playerRows,posGroups),150);
+}
+
+function pitchSVG(largo,ancho){
+  if(!largo||!ancho)return`<div style="color:rgba(255,255,255,0.25);text-align:center;padding:16px;font-size:11px"><i class="ti ti-rectangle-vertical" style="font-size:28px;display:block;margin-bottom:6px;opacity:.4"></i>Sin dimensiones de cancha</div>`;
+  const W=220;const rawH=W*(ancho/largo);const H=Math.min(rawH,220);const s=W/largo;
+  const penW=Math.min(16.5*s,W*0.28);const penH=Math.min(40.32*s,H*0.56);const penY=(H-penH)/2;
+  const goalW=7.3*s;const goalH=5.5*s;const goalY=(H-goalH)/2;
+  return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;margin:0 auto;border-radius:4px">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e7d1e"/><stop offset="100%" stop-color="#236018"/></linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#g1)"/>
+    ${Array.from({length:Math.ceil(W/22)},(_,i)=>`<rect x="${i*22}" y="0" width="11" height="${H}" fill="rgba(0,0,0,0.07)"/>`).join('')}
+    <rect x="1" y="1" width="${W-2}" height="${H-2}" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+    <line x1="${W/2}" y1="1" x2="${W/2}" y2="${H-1}" stroke="rgba(255,255,255,0.5)" stroke-width="1"/>
+    <circle cx="${W/2}" cy="${H/2}" r="${Math.min(9.15*s,H*0.28)}" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1"/>
+    <circle cx="${W/2}" cy="${H/2}" r="2" fill="rgba(255,255,255,0.7)"/>
+    <rect x="1" y="${penY}" width="${penW}" height="${penH}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+    <rect x="${W-1-penW}" y="${penY}" width="${penW}" height="${penH}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+    <rect x="0" y="${goalY}" width="3" height="${goalH}" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+    <rect x="${W-3}" y="${goalY}" width="3" height="${goalH}" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+    <text x="${W/2}" y="${H-4}" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8">${largo} × ${ancho} m</text>
+  </svg>`;
+}
+
+function gaugeCircle(val,maxVal,label,unit,color){
+  const R=30;const cx=40;const cy=40;
+  const C=2*Math.PI*R;const pct=maxVal>0?Math.min(val/maxVal,1):0;
+  const dash=C*pct;const ang=pct*2*Math.PI-Math.PI/2;
+  const dx=cx+R*Math.cos(ang);const dy=cy+R*Math.sin(ang);
+  const displayVal=val>=100?Math.round(val):val>10?val.toFixed(1):val.toFixed(2);
+  return`<div style="text-align:center">
+    <svg viewBox="0 0 80 80" width="80" height="80">
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6"/>
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${color}" stroke-width="6"
+        stroke-dasharray="${dash} ${C}" stroke-dashoffset="${C/4}" stroke-linecap="round"/>
+      ${pct>0?`<circle cx="${dx}" cy="${dy}" r="4" fill="${color}" filter="drop-shadow(0 0 3px ${color})"/>`:''}
+      <text x="${cx}" y="${cy+5}" text-anchor="middle" fill="white" font-size="12" font-weight="700">${displayVal}</text>
+    </svg>
+    <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:.05em;margin-top:1px">${label}</div>
+    <div style="color:${color};font-size:8px;margin-top:1px">${unit}</div>
+  </div>`;
+}
+
+function buildDrillHTML(t,playerRows,posGroups){
+  const INT=t.intensity||{};
+  const top3=new Set([...playerRows].sort((a,b)=>b.dist-a.dist).slice(0,3).map(r=>r.playerName));
+  const POS_COL={'Arquero':'#94a3b8','Defensor Central':'#06b6d4','Lateral':'#84cc16','Mediocampista':'#f5a623','Delantero':'#f04b4b','Sin posición':'#475569'};
+  const POS_ABR={'Arquero':'ARQ','Defensor Central':'DC','Lateral':'LAT','Mediocampista':'MC','Delantero':'DEL','Sin posición':'—'};
+  const gauges=[
+    {l:'PL / min',   v:INT.pl_min||0,    max:22,  u:'UA/min', c:'#f5a623'},
+    {l:'Dist / min', v:INT.dist_min||0,   max:150, u:'m/min',  c:'#06b6d4'},
+    {l:'HSR / min',  v:INT.hsr_min||0,    max:30,  u:'m/min',  c:'#34c97b'},
+    {l:'Sprint/min', v:INT.sprint_min||0,  max:20,  u:'m/min',  c:'#a855f7'},
+    {l:'Acc +3/min', v:INT.acc_min||0,    max:3,   u:'/min',   c:'#f04b4b'},
+    {l:'Dec -3/min', v:INT.dece_min||0,   max:3,   u:'/min',   c:'#ec4899'},
+    {l:'Top Speed',  v:INT.topSpd||0,     max:36,  u:'km/h',   c:'#84cc16'},
+    {l:'% Vmax',     v:INT.pctVmax||0,    max:100, u:'%',      c:'#f97316'},
+  ];
+  const N=playerRows.length;
+  return`
+<div style="background:#0a1828;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+
+  <!-- HEADER -->
+  <div style="background:linear-gradient(135deg,#0f2a45 0%,#0a1828 100%);padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.08)">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <button onclick="closeDrillReport()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:7px;width:32px;height:32px;cursor:pointer;color:rgba(255,255,255,0.8);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">✕</button>
+        <div>
+          <div style="color:rgba(255,255,255,0.4);font-size:9px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px">Drill Report</div>
+          <div style="color:white;font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1">${t.nombre}</div>
+        </div>
+      </div>
+      <!-- Key stats -->
+      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+        ${t.tiempoTrabajo?`<div><div style="color:white;font-size:17px;font-weight:700">${t.tiempoTrabajo} min</div><div style="color:rgba(255,255,255,0.4);font-size:9px;text-transform:uppercase">Tiempo trabajo</div></div>`:``}
+        ${t.largo&&t.ancho?`<div><div style="color:white;font-size:17px;font-weight:700">${t.largo} × ${t.ancho} m</div><div style="color:rgba(255,255,255,0.4);font-size:9px;text-transform:uppercase">Superficie</div></div>`:``}
+        ${N?`<div><div style="color:white;font-size:17px;font-weight:700">${N}</div><div style="color:rgba(255,255,255,0.4);font-size:9px;text-transform:uppercase">Jugadores</div></div>`:``}
+        ${t.metrosPorJugador?`<div><div style="color:white;font-size:17px;font-weight:700">${t.metrosPorJugador} m²</div><div style="color:rgba(255,255,255,0.4);font-size:9px;text-transform:uppercase">Por jugador</div></div>`:``}
+        ${t.tiempoDescanso?`<div><div style="color:white;font-size:17px;font-weight:700">${t.tiempoDescanso} min</div><div style="color:rgba(255,255,255,0.4);font-size:9px;text-transform:uppercase">Descanso</div></div>`:``}
+      </div>
+      <!-- Badges -->
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span style="color:rgba(255,255,255,0.4);font-size:10px">${t.fecha}</span>
+        ${t.clasificacion?`<span style="background:${(CLSF_COLOR[t.clasificacion]||'#4f8ef7')}30;color:${CLSF_COLOR[t.clasificacion]||'#4f8ef7'};border:1px solid ${(CLSF_COLOR[t.clasificacion]||'#4f8ef7')}60;padding:3px 11px;border-radius:14px;font-size:10px;font-weight:500">${t.clasificacion}</span>`:''}
+        <span style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);padding:3px 11px;border-radius:14px;font-size:10px">${DYN[t.dynamic]||t.dynamic}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN 3-COL -->
+  <div style="display:grid;grid-template-columns:290px 1fr 250px;gap:1px;background:rgba(255,255,255,0.05)">
+
+    <!-- PLAYER LIST -->
+    <div style="background:#0d1e30;padding:16px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
+        <div style="width:8px;height:8px;border-radius:50%;background:#f04b4b;box-shadow:0 0 6px #f04b4b88"></div>
+        <span style="color:white;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Player List</span>
+        <span style="color:rgba(255,255,255,0.3);font-size:10px;margin-left:auto">${N} jugadores</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="text-align:left;color:rgba(255,255,255,0.35);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;padding:3px 5px 6px;border-bottom:1px solid rgba(255,255,255,0.08)">Jugador</th>
+          <th style="text-align:right;color:rgba(255,255,255,0.35);font-size:9px;font-weight:500;text-transform:uppercase;padding:3px 4px 6px;border-bottom:1px solid rgba(255,255,255,0.08)">Spr.</th>
+          <th style="text-align:right;color:rgba(255,255,255,0.35);font-size:9px;font-weight:500;text-transform:uppercase;padding:3px 4px 6px;border-bottom:1px solid rgba(255,255,255,0.08)">T-D</th>
+          <th style="text-align:right;color:rgba(255,255,255,0.35);font-size:9px;font-weight:500;text-transform:uppercase;padding:3px 4px 6px;border-bottom:1px solid rgba(255,255,255,0.08)">m/min</th>
+          <th style="text-align:right;color:rgba(255,255,255,0.35);font-size:9px;font-weight:500;text-transform:uppercase;padding:3px 4px 6px;border-bottom:1px solid rgba(255,255,255,0.08)">Acc</th>
+          <th style="text-align:right;color:rgba(255,255,255,0.35);font-size:9px;font-weight:500;text-transform:uppercase;padding:3px 4px 6px;border-bottom:1px solid rgba(255,255,255,0.08)">Dec</th>
+        </tr></thead>
+        <tbody>
+        ${playerRows.map((r,idx)=>{
+          const isTop=top3.has(r.playerName);
+          const posCol=POS_COL[r.position]||'#94a3b8';
+          const posAbr=POS_ABR[r.position]||'—';
+          return`<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+            <td style="padding:5px 5px;white-space:nowrap">
+              <div style="display:flex;align-items:center;gap:5px">
+                <div style="width:3px;height:18px;border-radius:2px;background:${posCol};flex-shrink:0"></div>
+                <div>
+                  <div style="font-size:11px;color:rgba(255,255,255,0.88);font-weight:500">${r.playerName.split(' ').slice(0,2).join(' ')}</div>
+                  <div style="font-size:8px;color:${posCol}">${posAbr}</div>
+                </div>
+              </div>
+            </td>
+            <td style="padding:5px 4px;text-align:right;font-size:11px;color:rgba(255,255,255,0.6)">${Math.round(r.sprintN)}</td>
+            <td style="padding:5px 4px;text-align:right;font-size:11px;font-weight:${isTop?'700':'400'};color:${isTop?'#f5a623':'rgba(255,255,255,0.7)'}">${Math.round(r.dist)}</td>
+            <td style="padding:5px 4px;text-align:right;font-size:11px;color:rgba(255,255,255,0.6)">${r.mxmin.toFixed(1)}</td>
+            <td style="padding:5px 4px;text-align:right;font-size:11px;color:rgba(255,255,255,0.6)">${Math.round(r.acc)}</td>
+            <td style="padding:5px 4px;text-align:right;font-size:11px;color:rgba(255,255,255,0.6)">${Math.round(r.dece)}</td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+      <!-- Position legend -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)">
+        ${Object.entries(posGroups).map(([pos,rows])=>`<div style="display:flex;align-items:center;gap:4px"><div style="width:8px;height:8px;border-radius:2px;background:${POS_COL[pos]||'#94a3b8'}"></div><span style="font-size:9px;color:rgba(255,255,255,0.5)">${POS_ABR[pos]||pos} (${rows.length})</span></div>`).join('')}
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div style="background:#0d1e30;padding:16px;display:flex;flex-direction:column;gap:16px">
+      <div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
+          <div style="width:8px;height:8px;border-radius:50%;background:#f04b4b;box-shadow:0 0 6px #f04b4b88"></div>
+          <span style="color:white;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Promedio m/min por posición</span>
+        </div>
+        <div style="height:170px;position:relative"><canvas id="dr-pos-chart" aria-label="Posicion chart">Chart.</canvas></div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
+          <div style="width:8px;height:8px;border-radius:50%;background:#06b6d4;box-shadow:0 0 6px #06b6d488"></div>
+          <span style="color:white;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">HSR por jugador</span>
+        </div>
+        <div style="height:${Math.min(playerRows.length*18+20,160)}px;position:relative"><canvas id="dr-hsr-chart" aria-label="HSR chart">Chart.</canvas></div>
+      </div>
+    </div>
+
+    <!-- PITCH & INFO -->
+    <div style="background:#0d1e30;padding:16px;display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
+          <div style="width:8px;height:8px;border-radius:50%;background:#34c97b;box-shadow:0 0 6px #34c97b88"></div>
+          <span style="color:white;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Cancha</span>
+        </div>
+        ${pitchSVG(t.largo,t.ancho)}
+      </div>
+      ${t.videoUrl?`<div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:12px">${videoWidget(t.videoUrl)}</div>`:''}
+    </div>
+  </div>
+
+  <!-- GAUGES ROW -->
+  ${t.tiempoTrabajo?`
+  <div style="background:#081424;padding:16px 24px;border-top:1px solid rgba(255,255,255,0.06)">
+    <div style="color:rgba(255,255,255,0.3);font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px"><i class="ti ti-bolt" style="font-size:9px"></i> Intensidad relativa · ${t.tiempoTrabajo} min de trabajo</div>
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px">
+      ${gauges.map(g=>gaugeCircle(g.v,g.max,g.l,g.u,g.c)).join('')}
+    </div>
+  </div>`:''}
+
+</div>`;
+}
+
+function initDrillCharts(t,playerRows,posGroups){
+  const POS_ORDER=['Arquero','Defensor Central','Lateral','Mediocampista','Delantero','Sin posición'];
+  const POS_COL={'Arquero':'#94a3b8','Defensor Central':'#06b6d4','Lateral':'#84cc16','Mediocampista':'#f5a623','Delantero':'#f04b4b','Sin posición':'#475569'};
+  const POS_ABR={'Arquero':'ARQ','Defensor Central':'DC','Lateral':'LAT','Mediocampista':'MC','Delantero':'DEL','Sin posición':'—'};
+
+  // Position m/min chart
+  const posCtx=document.getElementById('dr-pos-chart');
+  if(posCtx){
+    const orderedPos=POS_ORDER.filter(p=>posGroups[p]);
+    if(orderedPos.length){
+      const labels=orderedPos.map(p=>POS_ABR[p]||p);
+      const data=orderedPos.map(p=>+(posGroups[p].reduce((a,r)=>a+r.mxmin,0)/posGroups[p].length).toFixed(1));
+      const colors=orderedPos.map(p=>POS_COL[p]||'#4f8ef7');
+      if(charts['dr-pos'])charts['dr-pos'].destroy();
+      charts['dr-pos']=new Chart(posCtx,{type:'bar',
+        data:{labels,datasets:[{
+          data,backgroundColor:colors.map(c=>c+'44'),borderColor:colors,borderWidth:2,borderRadius:5,borderSkipped:false
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} m/min`},bodyColor:'white',backgroundColor:'rgba(15,30,48,0.95)',borderColor:'rgba(255,255,255,0.15)',borderWidth:1}},
+          scales:{x:{ticks:{color:'rgba(255,255,255,0.5)',font:{size:11},},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.08)'}},
+            y:{ticks:{color:'rgba(255,255,255,0.4)',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},border:{color:'rgba(255,255,255,0.08)'}}}}
+      });
+    }
+  }
+
+  // HSR per player horizontal bars
+  const hsrCtx=document.getElementById('dr-hsr-chart');
+  if(hsrCtx&&playerRows.length){
+    const sorted=[...playerRows].sort((a,b)=>b.hsr-a.hsr).slice(0,14);
+    if(charts['dr-hsr'])charts['dr-hsr'].destroy();
+    charts['dr-hsr']=new Chart(hsrCtx,{type:'bar',
+      data:{labels:sorted.map(r=>r.playerName.split(' ')[0]),
+        datasets:[{data:sorted.map(r=>Math.round(r.hsr)),
+          backgroundColor:'rgba(6,182,212,0.35)',borderColor:'#06b6d4',borderWidth:1.5,borderRadius:3,borderSkipped:false
+        }]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} m HSR`},bodyColor:'white',backgroundColor:'rgba(15,30,48,0.95)',borderColor:'rgba(255,255,255,0.15)',borderWidth:1}},
+        scales:{x:{ticks:{color:'rgba(255,255,255,0.4)',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},border:{color:'rgba(255,255,255,0.08)'}},
+          y:{ticks:{color:'rgba(255,255,255,0.6)',font:{size:10}},grid:{display:false},border:{display:false}}}}
+    });
+  }
+}
+
+// ── TASK EDIT ─────────────────────────────────
+let _editingTaskId=null;
+function editTask(id){
+  const t=DB.tasks.find(t=>t.id===id);if(!t)return;
+  _editingTaskId=id;
+  document.getElementById('te-nombre').value=t.nombre||'';
+  const sel=document.getElementById('te-clsf');
+  sel.innerHTML='<option value="">— seleccionar —</option>'+CLASIFICACIONES.filter(c=>c!=='Diferenciado').map(c=>`<option value="${c}" ${t.clasificacion===c?'selected':''}>${c}</option>`).join('');
+  document.getElementById('te-largo').value=t.largo||'';
+  document.getElementById('te-ancho').value=t.ancho||'';
+  document.getElementById('te-atac').value=t.atacantes||'';
+  document.getElementById('te-def').value=t.defensas||'';
+  document.getElementById('te-apo').value=t.apoyos||'';
+  document.getElementById('te-arq').value=t.arqueros||'';
+  document.getElementById('te-tt').value=t.tiempoTrabajo||'';
+  document.getElementById('te-td').value=t.tiempoDescanso||'';
+  document.getElementById('te-video').value=t.videoUrl||'';
+  calcTE();
+  document.getElementById('task-edit-modal').classList.add('open');
+}
+function calcTE(){
+  const l=parseFloat(document.getElementById('te-largo')?.value)||0;
+  const a=parseFloat(document.getElementById('te-ancho')?.value)||0;
+  const at=parseInt(document.getElementById('te-atac')?.value)||0;
+  const df=parseInt(document.getElementById('te-def')?.value)||0;
+  const ap=parseInt(document.getElementById('te-apo')?.value)||0;
+  const sup=l*a; const sinArq=at+df+ap;
+  const s=document.getElementById('te-sup');const m=document.getElementById('te-mpj');
+  if(s)s.textContent=sup?sup+' m²':'—';
+  if(m)m.textContent=(sup&&sinArq)?+(sup/sinArq).toFixed(1)+' m²':'—';
+}
+function closeTaskEdit(){document.getElementById('task-edit-modal').classList.remove('open');}
+function saveTaskEdit(){
+  const t=DB.tasks.find(t=>t.id===_editingTaskId);if(!t)return;
+  t.nombre=document.getElementById('te-nombre').value.trim()||t.nombre;
+  t.clasificacion=document.getElementById('te-clsf').value;
+  t.largo=parseFloat(document.getElementById('te-largo').value)||0;
+  t.ancho=parseFloat(document.getElementById('te-ancho').value)||0;
+  t.superficie=t.largo*t.ancho;
+  t.atacantes=parseInt(document.getElementById('te-atac').value)||0;
+  t.defensas=parseInt(document.getElementById('te-def').value)||0;
+  t.apoyos=parseInt(document.getElementById('te-apo').value)||0;
+  t.arqueros=parseInt(document.getElementById('te-arq').value)||0;
+  t.totalSinArq=t.atacantes+t.defensas+t.apoyos;
+  t.metrosPorJugador=(t.superficie&&t.totalSinArq)?+(t.superficie/t.totalSinArq).toFixed(1):0;
+  t.tiempoTrabajo=parseFloat(document.getElementById('te-tt').value)||0;
+  t.tiempoDescanso=parseFloat(document.getElementById('te-td').value)||0;
+  t.videoUrl=document.getElementById('te-video').value.trim()||'';
+  save();closeTaskEdit();renderTaskLibrary();notify('Tarea actualizada');
+}
+function deleteTask(id){
+  if(!confirm('¿Eliminar esta tarea de la biblioteca?'))return;
+  DB.tasks=DB.tasks.filter(t=>t.id!==id);
+  save();renderTaskLibrary();notify('Tarea eliminada');
+}
+
+// ── SESSION EDIT ──────────────────────────────
+let _editingSessIdx=null;
+function editSess(idx){
+  const s=DB.sessions[idx];if(!s)return;
+  _editingSessIdx=idx;
+  document.getElementById('se-date').value=s.fecha||'';
+  document.getElementById('se-dyn').value=s.dynamic||'intensiva';
+  // populate MC select
+  const mcs=document.getElementById('se-mc');
+  mcs.innerHTML='<option value="">Sin microciclo</option>'+DB.microcycles.map(m=>`<option value="${m.id}" ${s.microcycle===m.id?'selected':''}>${m.name}</option>`).join('');
+  document.getElementById('se-mcd').value=s.mcday||'';
+  document.getElementById('se-notes').value=s.notes||'';
+  document.getElementById('se-video').value=s.videoUrl||'';
+  document.getElementById('se-rival').value=s.rival||'';
+  document.getElementById('se-location').value=s.location||'local';
+  document.getElementById('se-champ').value=s.championship||'';
+  toggleSEMatchFields();
+  document.getElementById('sess-edit-modal').classList.add('open');
+}
+function toggleSEMatchFields(){
+  const dyn=document.getElementById('se-dyn')?.value||'';
+  const show=dyn==='partido_oficial'||dyn==='partido_amistoso';
+  const mf=document.getElementById('se-match-meta');if(mf)mf.style.display=show?'block':'none';
+}
+function closeSessEdit(){document.getElementById('sess-edit-modal').classList.remove('open');}
+function saveSessEdit(){
+  const s=DB.sessions[_editingSessIdx];if(!s)return;
+  const dyn=document.getElementById('se-dyn').value;
+  s.fecha=document.getElementById('se-date').value||s.fecha;
+  s.dynamic=dyn;s.type=DYN[dyn]||dyn;
+  s.microcycle=document.getElementById('se-mc').value;
+  s.mcday=document.getElementById('se-mcd').value;
+  s.notes=document.getElementById('se-notes').value;
+  s.videoUrl=document.getElementById('se-video').value.trim();
+  if(dyn==='partido_oficial'||dyn==='partido_amistoso'){
+    s.rival=document.getElementById('se-rival').value.trim();
+    s.location=document.getElementById('se-location').value;
+    s.championship=document.getElementById('se-champ').value.trim();
+    if(s.rival&&!DB.rivals.includes(s.rival))DB.rivals.push(s.rival);
+    if(s.championship&&!DB.championships.includes(s.championship))DB.championships.push(s.championship);
+  }
+  save();closeSessEdit();renderHistory();initMA();notify('Sesión actualizada');
+}
+
+// ── VIDEO EMBED ───────────────────────────────
+function videoWidget(url){
+  if(!url)return'';
+  const ytM=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if(ytM)return`<div style="margin-top:8px"><iframe width="100%" height="180" src="https://www.youtube.com/embed/${ytM[1]}" frameborder="0" allowfullscreen style="border-radius:var(--rs)"></iframe></div>`;
+  const vmM=url.match(/vimeo\.com\/(\d+)/);
+  if(vmM)return`<div style="margin-top:8px"><iframe width="100%" height="180" src="https://player.vimeo.com/video/${vmM[1]}" frameborder="0" allowfullscreen style="border-radius:var(--rs)"></iframe></div>`;
+  return`<div style="margin-top:6px"><a href="${url}" target="_blank" rel="noopener" style="color:var(--accent);font-size:11px;display:inline-flex;align-items:center;gap:5px"><i class="ti ti-external-link"></i>${url}</a></div>`;
+}
+const W_SCALES={
+  estadoAnimo:   [{v:1,l:'Muy mal',d:'Ánimo muy bajo'},{v:2,l:'Mal',d:'Bajo'},{v:3,l:'Regular',d:'Neutro'},{v:4,l:'Bien',d:'Positivo'},{v:5,l:'Excelente',d:'Muy positivo'}],
+  horasSueno:    [{v:1,l:'<5h',d:'Muy poco'},{v:2,l:'5-6h',d:'Insuficiente'},{v:3,l:'6-7h',d:'Regular'},{v:4,l:'7-8h',d:'Bueno'},{v:5,l:'>8h',d:'Óptimo'}],
+  calidadSueno:  [{v:1,l:'Muy mala',d:''},{v:2,l:'Mala',d:''},{v:3,l:'Regular',d:''},{v:4,l:'Buena',d:''},{v:5,l:'Muy buena',d:''}],
+  recuperacion:  [{v:1,l:'Sin recup.',d:'No recuperado'},{v:2,l:'Poco',d:''},{v:3,l:'Regular',d:''},{v:4,l:'Bien',d:''},{v:5,l:'Recuperado',d:'Óptimo'}],
+  dolorMuscular: [{v:1,l:'Sin dolor',d:''},{v:2,l:'Leve',d:''},{v:3,l:'Moderado',d:''},{v:4,l:'Alto',d:''},{v:5,l:'Severo',d:''}]
+};
+const RPE_DATA=[
+  {n:1,l:'Sin esfuerzo',d:'No siento ningún esfuerzo'},{n:2,l:'Muy ligero',d:'Apenas perceptible'},
+  {n:3,l:'Ligero',d:'Fácil, puedo conversar'},{n:4,l:'Moderado',d:'Un poco difícil'},
+  {n:5,l:'Intenso',d:'Difícil, respiración pesada'},{n:6,l:'Muy intenso',d:'Muy difícil'},
+  {n:7,l:'Extremo',d:'Extremadamente difícil'},{n:8,l:'Muy extremo',d:'Muy, muy difícil'},
+  {n:9,l:'Casi máximo',d:'Casi imposible'},{n:10,l:'Máximo',d:'Máximo esfuerzo'}
+];
+// Color helpers for wellness circles
+function wColor(v,invert=false){
+  const pos=['#f04b4b','#f97316','#f5a623','#84cc16','#34c97b'];
+  const inv=['#34c97b','#84cc16','#f5a623','#f97316','#f04b4b'];
+  return (invert?inv:pos)[Math.min(parseInt(v)-1,4)]||'#8b91a8';
+}
+function rpeColor(v){const n=parseInt(v);return n<=3?'#34c97b':n<=5?'#84cc16':n<=7?'#f5a623':n<=8?'#f97316':'#f04b4b';}
+function wCircle(v,invert=false){
+  if(!v&&v!==0)return'<span style="color:var(--text3)">—</span>';
+  return`<div style="width:30px;height:30px;border-radius:50%;background:${wColor(v,invert)};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin:0 auto">${v}</div>`;
+}
+function rCircle(v){
+  if(!v&&v!==0)return'<span style="color:var(--text3)">—</span>';
+  return`<div style="width:30px;height:30px;border-radius:50%;background:${rpeColor(v)};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin:0 auto">${v}</div>`;
+}
+function getToday(){return new Date().toISOString().slice(0,10);}
+function getW(name,fecha){return DB.wellness.find(w=>w.playerName===name&&w.fecha===fecha);}
+function getRPE(name,fecha){return DB.rpe.find(r=>r.playerName===name&&r.fecha===fecha);}
+
+// ── Wellness grid ──────────────────────────────
+function initWellness(){
+  const d=document.getElementById('wl-date');if(d&&!d.value)d.value=getToday();
+  backToWLGrid();
+}
+function backToWLGrid(){
+  document.getElementById('wl-grid-view').style.display='block';
+  document.getElementById('wl-form-view').style.display='none';
+  document.getElementById('wl-rpe-view').style.display='none';
+  renderWellnessGrid();
+}
+function renderWellnessGrid(){
+  const fecha=document.getElementById('wl-date')?.value||getToday();
+  const players=[...DB.players].sort((a,b)=>a.name.localeCompare(b.name));
+  const grid=document.getElementById('wl-grid');if(!grid)return;
+  if(!players.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)"><i class="ti ti-users" style="font-size:36px;display:block;margin-bottom:8px"></i>Cargá sesiones para agregar jugadores al plantel</div>';return;}
+  grid.innerHTML=players.map(p=>{
+    const w=getW(p.name,fecha);const r=getRPE(p.name,fecha);
+    const pending=!w||!r;
+    const pObj=DB.players.find(pl=>pl.name===p.name)||p;
+    const idx=DB.players.findIndex(pl=>pl.name===p.name);
+    const wBtn=w
+      ?`<button class="btn btn-sm" style="color:var(--green);border-color:rgba(52,201,123,0.35);background:var(--gdim)" onclick="openWForm('${p.name.replace(/'/g,"\\'")}','${fecha}')"><i class="ti ti-check"></i>Bienestar ✓ <span style="font-size:9px;opacity:.7">Editar</span></button>`
+      :`<button class="btn btn-sm" onclick="openWForm('${p.name.replace(/'/g,"\\'")}','${fecha}')"><i class="ti ti-heart"></i>Bienestar</button>`;
+    const rBtn=r
+      ?`<button class="btn btn-sm" style="color:var(--green);border-color:rgba(52,201,123,0.35);background:var(--gdim)" onclick="openRPEForm('${p.name.replace(/'/g,"\\'")}','${fecha}')"><i class="ti ti-check"></i>RPE ✓ <span style="font-size:9px;opacity:.7">Editar</span></button>`
+      :`<button class="btn btn-sm" onclick="openRPEForm('${p.name.replace(/'/g,"\\'")}','${fecha}')"><i class="ti ti-activity"></i>RPE</button>`;
+    const statusBadge=pending
+      ?'<span class="badge by" style="font-size:9px"><i class="ti ti-clock"></i> Pendiente</span>'
+      :'<span class="badge bg" style="font-size:9px"><i class="ti ti-check"></i> Completo</span>';
+    return`<div style="background:var(--bg2);border:1px solid ${pending?'var(--border)':'rgba(52,201,123,0.35)'};border-radius:var(--r);padding:13px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+        ${playerPhoto(pObj,42,14)}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+          <div style="font-size:10px;color:var(--text3)">${pObj.position||'—'}${pObj.number?' · #'+pObj.number:''}</div>
+        </div>
+        <div style="flex-shrink:0">
+          ${statusBadge}
+        </div>
+      </div>
+      ${w?`<div style="display:flex;gap:4px;margin-bottom:8px">${[w.estadoAnimo,w.horasSueno,w.calidadSueno,w.recuperacion,w.dolorMuscular].map((v,i)=>`<div style="width:20px;height:20px;border-radius:50%;background:${i===4?wColor(v,true):wColor(v)};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff" title="${['Ánimo','Sueño h','Sueño cal.','Recup.','Dolor'][i]}: ${v}">${v||'—'}</div>`).join('')} <span style="font-size:10px;color:var(--text3);margin-left:4px">RPE: ${r?`<strong>${r.rpe}</strong>`:'-'}</span></div>`:'' }
+      <div style="display:flex;gap:8px;align-items:center">${wBtn}${rBtn}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Wellness Form ──────────────────────────────
+let _wfState={};
+function openWForm(name,fecha){
+  _wfState={playerName:name,fecha,estadoAnimo:null,horasSueno:null,calidadSueno:null,recuperacion:null,dolorMuscular:null,tipoDolor:'',zona:'',comentarios:''};
+  const existing=getW(name,fecha);if(existing)Object.assign(_wfState,existing);
+  document.getElementById('wl-grid-view').style.display='none';
+  document.getElementById('wl-form-view').style.display='block';
+  document.getElementById('wl-rpe-view').style.display='none';
+  renderWForm();
+}
+function renderWForm(){
+  const p=_wfState;
+  function scale(field,label,invert=false){
+    const items=W_SCALES[field];
+    return`<div class="card" style="margin-bottom:10px">
+      <div style="font-size:12px;font-weight:600;margin-bottom:10px">${label}</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+        ${items.map(({v,l,d})=>{
+          const sel=p[field]===v;const c=invert?wColor(v,true):wColor(v);
+          return`<div onclick="_wfState['${field}']=${v};renderWForm()" style="border:2px solid ${sel?c:'var(--border)'};border-radius:var(--rs);padding:10px 6px;text-align:center;cursor:pointer;background:${sel?c+'22':'var(--bg3)'};transition:all .15s">
+            <div style="font-size:18px;font-weight:700;color:${sel?c:'var(--text)'}">${v}</div>
+            <div style="font-size:10px;font-weight:500;color:${sel?c:'var(--text2)'};margin-top:3px">${l}</div>
+            ${d?`<div style="font-size:9px;color:var(--text3);margin-top:2px">${d}</div>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+  const showPain=p.dolorMuscular&&p.dolorMuscular>1;
+  document.getElementById('wl-form-content').innerHTML=`
+    <div style="max-width:680px">
+      <div style="margin-bottom:12px"><div style="font-size:16px;font-weight:700">Bienestar — ${p.playerName}</div><div style="font-size:11px;color:var(--text3)">${p.fecha}</div></div>
+      ${scale('estadoAnimo','😊 Estado de Ánimo')}
+      ${scale('horasSueno','😴 Horas de Sueño')}
+      ${scale('calidadSueno','🌙 Calidad del Sueño')}
+      ${scale('recuperacion','⚡ Recuperación')}
+      ${scale('dolorMuscular','💪 Dolor Muscular',true)}
+      ${showPain?`<div class="card" style="margin-bottom:10px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px">Detalles del dolor</div>
+        <div class="fr fr2">
+          <div class="fg"><label class="fl">Tipo de dolor</label>
+            <select onchange="_wfState.tipoDolor=this.value" style="width:100%">
+              <option value="">— seleccionar —</option>
+              <option ${p.tipoDolor==='especifico'?'selected':''} value="especifico">Específico</option>
+              <option ${p.tipoDolor==='difuso'?'selected':''} value="difuso">Difuso</option>
+              <option ${p.tipoDolor==='fatiga'?'selected':''} value="fatiga">Fatiga muscular</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Zona</label>
+            <input value="${p.zona}" oninput="_wfState.zona=this.value" placeholder="Cuádriceps, isquio, tobillo...">
+          </div>
+        </div>
+      </div>`:''}
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:6px">Comentarios (opcional)</div>
+        <textarea rows="3" style="width:100%;resize:none" placeholder="Observaciones adicionales..." oninput="_wfState.comentarios=this.value">${p.comentarios||''}</textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="backToWLGrid()" style="flex:1">Volver</button>
+        <button class="btn btn-p" onclick="saveWellness()" style="flex:2"><i class="ti ti-check"></i>Guardar Bienestar</button>
+      </div>
+    </div>`;
+}
+function saveWellness(){
+  const p=_wfState;
+  if(!p.estadoAnimo||!p.horasSueno||!p.calidadSueno||!p.recuperacion||!p.dolorMuscular){notify('Completá todos los campos de bienestar',false);return;}
+  // Remove existing entry for this player/date
+  DB.wellness=DB.wellness.filter(w=>!(w.playerName===p.playerName&&w.fecha===p.fecha));
+  DB.wellness.push({id:'w_'+Date.now(),playerName:p.playerName,fecha:p.fecha,
+    estadoAnimo:p.estadoAnimo,horasSueno:p.horasSueno,calidadSueno:p.calidadSueno,
+    recuperacion:p.recuperacion,dolorMuscular:p.dolorMuscular,
+    tipoDolor:p.tipoDolor,zona:p.zona,comentarios:p.comentarios});
+  save();notify('Bienestar guardado — '+p.playerName);backToWLGrid();
+}
+
+// ── RPE Form ──────────────────────────────────
+let _rpeState={};
+function openRPEForm(name,fecha){
+  _rpeState={playerName:name,fecha,rpe:null,comentarios:''};
+  const existing=getRPE(name,fecha);if(existing)Object.assign(_rpeState,existing);
+  document.getElementById('wl-grid-view').style.display='none';
+  document.getElementById('wl-form-view').style.display='none';
+  document.getElementById('wl-rpe-view').style.display='block';
+  renderRPEForm();
+}
+function renderRPEForm(){
+  const p=_rpeState;
+  document.getElementById('wl-rpe-content').innerHTML=`
+    <div style="max-width:680px">
+      <div style="margin-bottom:14px"><div style="font-size:16px;font-weight:700">Percepción del esfuerzo — ${p.playerName}</div><div style="font-size:11px;color:var(--text3)">${p.fecha} · Completa el registro de hoy</div></div>
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-activity" style="color:#f97316"></i>Nivel de Esfuerzo Percibido (RPE)</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px">
+          ${RPE_DATA.slice(0,5).map(({n,l,d})=>{
+            const sel=p.rpe===n;const c=rpeColor(n);
+            return`<div onclick="_rpeState.rpe=${n};renderRPEForm()" style="border:2px solid ${sel?c:'var(--border)'};border-radius:var(--rs);padding:12px 8px;text-align:center;cursor:pointer;background:${sel?c+'22':'var(--bg3)'};transition:all .15s">
+              <div style="font-size:22px;font-weight:800;color:${sel?c:'var(--text)'}">${n}</div>
+              <div style="font-size:11px;font-weight:500;color:${sel?c:'var(--text2)'};margin-top:4px">${l}</div>
+              <div style="font-size:9px;color:var(--text3);margin-top:2px;line-height:1.3">${d}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+          ${RPE_DATA.slice(5).map(({n,l,d})=>{
+            const sel=p.rpe===n;const c=rpeColor(n);
+            return`<div onclick="_rpeState.rpe=${n};renderRPEForm()" style="border:2px solid ${sel?c:'var(--border)'};border-radius:var(--rs);padding:12px 8px;text-align:center;cursor:pointer;background:${sel?c+'22':'var(--bg3)'};transition:all .15s">
+              <div style="font-size:22px;font-weight:800;color:${sel?c:'var(--text)'}">${n}</div>
+              <div style="font-size:11px;font-weight:500;color:${sel?c:'var(--text2)'};margin-top:4px">${l}</div>
+              <div style="font-size:9px;color:var(--text3);margin-top:2px;line-height:1.3">${d}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px">¿Finalizaste con alguna molestia?</div>
+        <textarea rows="3" style="width:100%;resize:none" placeholder="Describe si tenés alguna molestia después de la actividad..." oninput="_rpeState.comentarios=this.value">${p.comentarios||''}</textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="backToWLGrid()" style="flex:1">Volver</button>
+        <button class="btn btn-p" onclick="saveRPE()" style="flex:2;background:#f97316;border-color:#f97316"><i class="ti ti-check"></i>Registrar Esfuerzo</button>
+      </div>
+    </div>`;
+}
+function saveRPE(){
+  const p=_rpeState;
+  if(!p.rpe){notify('Seleccioná un valor de RPE',false);return;}
+  DB.rpe=DB.rpe.filter(r=>!(r.playerName===p.playerName&&r.fecha===p.fecha));
+  DB.rpe.push({id:'r_'+Date.now(),playerName:p.playerName,fecha:p.fecha,rpe:p.rpe,comentarios:p.comentarios});
+  save();notify('RPE guardado — '+p.playerName);backToWLGrid();
+}
+
+// ── RESUMEN DIARIO ────────────────────────────
+function initDaily(){
+  const d=document.getElementById('daily-date');if(d&&!d.value)d.value=getToday();
+  renderDaily();
+}
+// Risk scoring helpers
+function playerRisk(w,r){
+  let s=0;
+  if(w){
+    if(w.estadoAnimo<=1)s+=3;else if(w.estadoAnimo<=2)s+=2;
+    if(w.horasSueno<=1)s+=3;else if(w.horasSueno<=2)s+=2;
+    if(w.calidadSueno<=1)s+=3;else if(w.calidadSueno<=2)s+=2;
+    if(w.recuperacion<=1)s+=3;else if(w.recuperacion<=2)s+=2;
+    if(w.dolorMuscular>=4)s+=3;else if(w.dolorMuscular>=3)s+=2;
+  }
+  if(r){if(r.rpe>=9)s+=3;else if(r.rpe>=8)s+=2;else if(r.rpe>=7)s+=1;}
+  return s;
+}
+function riskLevel(score,hasData){if(!hasData)return'none';if(score>=3)return'red';if(score>=1)return'yellow';return'green';}
+function redFlags(w,r){
+  const flags=[];
+  if(w){
+    if(w.estadoAnimo<=1)flags.push('Ánimo crítico');else if(w.estadoAnimo<=2)flags.push('Ánimo bajo');
+    if(w.horasSueno<=1)flags.push('Sueño muy escaso');else if(w.horasSueno<=2)flags.push('Sueño insuficiente');
+    if(w.calidadSueno<=1)flags.push('Calidad sueño crítica');else if(w.calidadSueno<=2)flags.push('Calidad sueño baja');
+    if(w.recuperacion<=1)flags.push('Sin recuperación');else if(w.recuperacion<=2)flags.push('Recuperación baja');
+    if(w.dolorMuscular>=4)flags.push(`Dolor ${w.zona||'muscular'} alto`);else if(w.dolorMuscular>=3)flags.push(`Dolor ${w.zona||'muscular'} moderado`);
+  }
+  if(r&&r.rpe>=8)flags.push('RPE muy alto ('+r.rpe+')');
+  return flags;
+}
+function renderDaily(){
+  const fecha=document.getElementById('daily-date')?.value||getToday();
+  const players=[...DB.players].sort((a,b)=>a.name.localeCompare(b.name));
+  if(!players.length){document.getElementById('daily-content').innerHTML='<div style="color:var(--text3);text-align:center;padding:40px">Sin jugadores en el plantel</div>';return;}
+  const rows=players.map(p=>{
+    const w=getW(p.name,fecha);const r=getRPE(p.name,fecha);
+    const score=playerRisk(w,r);const rl=riskLevel(score,!!(w||r));
+    const flags=redFlags(w,r);
+    const pObj=DB.players.find(pl=>pl.name===p.name)||{name:p.name};
+    return{name:p.name,pObj,w,r,score,rl,flags};
+  });
+
+  const redRows=rows.filter(r=>r.rl==='red');
+  const yellowRows=rows.filter(r=>r.rl==='yellow');
+  const greenRows=rows.filter(r=>r.rl==='green');
+  const noneRows=rows.filter(r=>r.rl==='none');
+  const sorted=[...redRows,...yellowRows,...greenRows,...noneRows];
+  const total=rows.filter(r=>r.rl!=='none').length;
+
+  // Semaphore panel
+  const semaforoHtml=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:rgba(240,75,75,0.08);border:1px solid rgba(240,75,75,0.3);border-radius:var(--rs);padding:12px">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;flex-shrink:0"></span>
+          <span style="font-size:11px;font-weight:700;color:var(--red)">ATENCIÓN INMEDIATA</span>
+          <span style="font-size:12px;font-weight:700;color:var(--red);margin-left:auto">${redRows.length}</span>
+        </div>
+        ${redRows.length?redRows.map(r=>`
+          <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:rgba(240,75,75,0.1);border-radius:4px;margin-bottom:5px">
+            ${playerPhoto(r.pObj,24,9)}
+            <div style="min-width:0">
+              <div style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name.split(' ')[0]} ${r.name.split(' ')[1]||''}</div>
+              ${r.flags.slice(0,2).map(f=>`<div style="font-size:9px;color:#f87171">${f}</div>`).join('')}
+            </div>
+          </div>`).join(''):'<div style="font-size:11px;color:var(--text3);text-align:center;padding:8px">Sin alertas</div>'}
+      </div>
+      <div style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.3);border-radius:var(--rs);padding:12px">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <span style="width:10px;height:10px;border-radius:50%;background:var(--yellow);display:inline-block;flex-shrink:0"></span>
+          <span style="font-size:11px;font-weight:700;color:var(--yellow)">MONITOREAR</span>
+          <span style="font-size:12px;font-weight:700;color:var(--yellow);margin-left:auto">${yellowRows.length}</span>
+        </div>
+        ${yellowRows.length?yellowRows.map(r=>`
+          <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:rgba(245,166,35,0.1);border-radius:4px;margin-bottom:5px">
+            ${playerPhoto(r.pObj,24,9)}
+            <div style="min-width:0">
+              <div style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name.split(' ')[0]} ${r.name.split(' ')[1]||''}</div>
+              ${r.flags.slice(0,2).map(f=>`<div style="font-size:9px;color:#fbbf24">${f}</div>`).join('')}
+            </div>
+          </div>`).join(''):'<div style="font-size:11px;color:var(--text3);text-align:center;padding:8px">Sin alertas</div>'}
+      </div>
+      <div style="background:rgba(52,201,123,0.08);border:1px solid rgba(52,201,123,0.3);border-radius:var(--rs);padding:12px">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0"></span>
+          <span style="font-size:11px;font-weight:700;color:var(--green)">ÓPTIMO</span>
+          <span style="font-size:12px;font-weight:700;color:var(--green);margin-left:auto">${greenRows.length}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          ${greenRows.map(r=>`<div style="display:flex;align-items:center;gap:4px;padding:3px 6px;background:rgba(52,201,123,0.1);border-radius:4px">${playerPhoto(r.pObj,18,7)}<span style="font-size:10px;font-weight:500">${r.name.split(' ')[0]}</span></div>`).join('')}
+          ${!greenRows.length?'<div style="font-size:11px;color:var(--text3);padding:8px">—</div>':''}
+        </div>
+        ${noneRows.length?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(52,201,123,0.2)"><div style="font-size:9px;color:var(--text3);margin-bottom:4px">Sin datos aún (${noneRows.length}):</div><div style="display:flex;flex-wrap:wrap;gap:3px">${noneRows.map(r=>`<span style="font-size:9px;color:var(--text3);padding:1px 5px;background:var(--bg3);border-radius:3px">${r.name.split(' ')[0]}</span>`).join('')}</div></div>`:''}
+      </div>
+    </div>`;
+
+  // Table — sorted by risk, with row highlights
+  const tableHtml=`<div style="overflow-x:auto"><table class="tbl">
+    <thead><tr>
+      <th>Jugador</th>
+      <th class="num">Ánimo</th><th class="num">Sueño h</th><th class="num">Sueño cal.</th>
+      <th class="num">Recuperación</th><th class="num">Dolor</th>
+      <th>Tipo</th><th>Zona</th><th>Comentarios</th>
+      <th class="num">RPE</th><th>Mol. post</th>
+    </tr></thead>
+    <tbody>
+      ${sorted.map(({name,pObj,w,r,rl})=>{
+        const rowBg=rl==='red'?'background:rgba(240,75,75,0.06);':rl==='yellow'?'background:rgba(245,166,35,0.04);':'';
+        const borderL=rl==='red'?'border-left:3px solid var(--red);':rl==='yellow'?'border-left:3px solid var(--yellow);':'border-left:3px solid transparent;';
+        return`<tr style="${rowBg}${borderL}">
+          <td style="white-space:nowrap"><div style="display:flex;align-items:center;gap:7px">${playerPhoto(pObj,26,10)}<span style="font-weight:500">${name}</span></div></td>
+          <td class="num">${w?wCircle(w.estadoAnimo):'<span style="color:var(--text3)">—</span>'}</td>
+          <td class="num">${w?wCircle(w.horasSueno):'<span style="color:var(--text3)">—</span>'}</td>
+          <td class="num">${w?wCircle(w.calidadSueno):'<span style="color:var(--text3)">—</span>'}</td>
+          <td class="num">${w?wCircle(w.recuperacion):'<span style="color:var(--text3)">—</span>'}</td>
+          <td class="num">${w?wCircle(w.dolorMuscular,true):'<span style="color:var(--text3)">—</span>'}</td>
+          <td style="font-size:11px;color:var(--text2);white-space:nowrap">${w?.tipoDolor||'<span style="color:var(--text3)">—</span>'}</td>
+          <td style="font-size:11px;color:${w?.zona?'var(--yellow)':'var(--text3)'};font-weight:${w?.zona?'500':'400'};white-space:nowrap">${w?.zona||'—'}</td>
+          <td style="font-size:11px;color:var(--text3);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${w?.comentarios||''}">${w?.comentarios||'—'}</td>
+          <td class="num">${r?rCircle(r.rpe):'<span style="color:var(--text3)">—</span>'}</td>
+          <td style="font-size:11px;color:${r?.comentarios?'var(--yellow)':'var(--text3)'};font-weight:${r?.comentarios?'500':'400'};max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r?.comentarios||''}">${r?.comentarios||'—'}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>
+  <div style="font-size:10px;color:var(--text3);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap">
+    <span><strong>Tabla ordenada por riesgo</strong> (rojo → amarillo → verde)</span>
+    <span>Bienestar: <span style="color:#34c97b">●</span>5 <span style="color:#84cc16">●</span>4 <span style="color:#f5a623">●</span>3 <span style="color:#f97316">●</span>2 <span style="color:#f04b4b">●</span>1</span>
+    <span>RPE: <span style="color:#34c97b">●</span>1-3 <span style="color:#84cc16">●</span>4-5 <span style="color:#f5a623">●</span>6-7 <span style="color:#f97316">●</span>8 <span style="color:#f04b4b">●</span>9-10</span>
+  </div>`;
+
+  const pending=rows.filter(r=>!r.w||!r.r).length;
+  document.getElementById('daily-content').innerHTML=`
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap">
+      ${redRows.length?`<span class="badge br">${redRows.length} en rojo</span>`:''}
+      ${yellowRows.length?`<span class="badge by">${yellowRows.length} monitorear</span>`:''}
+      <span class="badge bg">${greenRows.length} óptimos</span>
+      ${pending?`<span class="badge bgr">${pending} pendientes</span>`:''}
+      <span style="font-size:11px;color:var(--text3);margin-left:4px">Fecha: <strong>${fecha}</strong> · ${total}/${rows.length} con datos</span>
+    </div>
+    ${semaforoHtml}${tableHtml}`;
+}
+function exportDaily(){
+  const fecha=document.getElementById('daily-date')?.value||getToday();
+  const rows=DB.players.map(p=>{
+    const w=getW(p.name,fecha)||{};const r=getRPE(p.name,fecha)||{};
+    return{jugador:p.name,fecha,estadoAnimo:w.estadoAnimo||'',horasSueno:w.horasSueno||'',calidadSueno:w.calidadSueno||'',recuperacion:w.recuperacion||'',dolorMuscular:w.dolorMuscular||'',tipoDolor:w.tipoDolor||'',zona:w.zona||'',comentariosWellness:w.comentarios||'',rpe:r.rpe||'',comentariosRPE:r.comentarios||''};
+  });
+  const csv=Papa.unparse(rows);const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=`carga_interna_${fecha}.csv`;a.click();notify('Exportado');
+}
+// ── METRIC PILLS (ULTRAX-style colored cells) ─────────────
+function pillColor(pct){
+  if(pct===null||pct===undefined)return{bg:'rgba(255,255,255,0.05)',col:'var(--text2)',bdr:'rgba(255,255,255,0.12)'};
+  if(pct>=115)return{bg:'rgba(52,201,123,0.18)',col:'#34c97b',bdr:'#34c97b'};
+  if(pct>=95) return{bg:'rgba(132,204,22,0.16)',col:'#84cc16',bdr:'#84cc16'};
+  if(pct>=78) return{bg:'rgba(245,166,35,0.18)',col:'#f5a623',bdr:'#f5a623'};
+  if(pct>=60) return{bg:'rgba(249,115,22,0.18)',col:'#f97316',bdr:'#f97316'};
+  return       {bg:'rgba(240,75,75,0.18)', col:'#f04b4b',bdr:'#f04b4b'};
+}
+function metricPill(val,refAvg,fmt,overridePct){
+  const pct=overridePct!==undefined?overridePct:(refAvg>0?val/refAvg*100:null);
+  const{bg,col,bdr}=pillColor(pct);
+  return`<span style="display:inline-flex;align-items:center;justify-content:flex-end;padding:3px 9px 3px 7px;border-radius:5px;background:${bg};color:${col};border-left:3px solid ${bdr};font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;min-width:60px;width:100%;box-sizing:border-box">${fmt(val)}</span>`;
+}
+
+function popSel(id,items,lFn,vFn,addE=false){
+  const s=document.getElementById(id);if(!s)return;const prev=s.value;
+  s.innerHTML=items.map(i=>`<option value="${vFn(i)}">${lFn(i)}</option>`).join('');
+  if(prev&&[...s.options].find(o=>o.value===prev))s.value=prev;
+}
+function acwrCls(v){if(!v)return'';if(v>1.5)return'down';if(v<0.8)return'neutral';return'up';}
+function acwrLabel(v){if(v>1.5)return'Alto riesgo';if(v>1.3)return'Precaución';if(v<0.8)return'Subcarga';return'Óptimo';}
+function acwrBadge(v){return`<span class="badge ${acwrBC(v)}">${acwrLabel(v)}</span>`;}
+function acwrBC(v){return v>1.5?'br':v>1.3?'by':v<0.8?'bb':'bg';}
+
+// ── INIT ──────────────────────────────────────
+window.addEventListener('DOMContentLoaded',async ()=>{
+  await loadDB();
+  initRealtimeSync();
+  updateSB();refreshMCSel();refreshDataLists();if(DB.sessions.length)renderDash();
+  const z=document.getElementById('upz');
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag');});
+  z.addEventListener('dragleave',()=>z.classList.remove('drag'));
+  z.addEventListener('drop',e=>{
+    e.preventDefault();z.classList.remove('drag');
+    const f=e.dataTransfer.files[0];if(f){document.getElementById('up-title').textContent=f.name;Papa.parse(f,{header:true,skipEmptyLines:true,complete:r=>processCSV(r.data,f.name)});}
+  });
+});
+</script>
+</body>
+</html>
